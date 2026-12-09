@@ -440,22 +440,26 @@ function pokazEkipe(lista){
   }).join('');
   // Zdjęcia: jak zdjęcie się nie wczyta, wraca maska
   el.querySelectorAll('.pic img').forEach(function(im){ im.onerror=function(){ var c=lista[+im.closest('.file').dataset.i]; im.parentNode.innerHTML=maska(KOLORY[c.kolor]||KOLORY.szary); }; });
-  // Profil z Discorda (Lanyard): avatar, nick i status na żywo
-  lista.forEach(function(c,i){
-    var id=String(c.dcId||'').trim(); if(!/^\d{15,22}$/.test(id)) return;
-    fetch('https://api.lanyard.rest/v1/users/'+id).then(function(r){ return r.json(); }).then(function(j){
-      if(!j||!j.success) return;
-      var u=j.data.discord_user, karta=el.querySelector('.file[data-i="'+i+'"]'); if(!karta) return;
-      var url = u.avatar ? 'https://cdn.discordapp.com/avatars/'+u.id+'/'+u.avatar+(u.avatar.indexOf('a_')===0?'.gif':'.png')+'?size=128'
-                         : 'https://cdn.discordapp.com/embed/avatars/'+Number((BigInt(u.id)>>22n)%6n)+'.png';
-      karta.querySelector('.pic').innerHTML='<img src="'+esc(url)+'" alt="">';
-      karta.querySelector('.dcn').textContent='@'+u.username;
-      karta.querySelector('.dcbox').style.display='';
-      var st=j.data.discord_status||'offline', dot=karta.querySelector('.dot');
-      dot.className='dot on '+st;
-      var s=karta.querySelector('.st'); s.textContent=STATUSY[st]||''; s.style.display='';
-    }).catch(function(){});
-  });
+  // Profil z Discorda: bot [APEX] (GitHub Actions) zapisuje avatar, nick i status do data/discord.json
+  var zrodla = ['https://raw.githubusercontent.com/w33dzior/apex-bandits/main/data/discord.json?t='+Date.now(), 'data/discord.json?t='+Date.now()];
+  (function pobierz(k){
+    if(k >= zrodla.length) return;
+    fetch(zrodla[k], {cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(j){
+      var dc = (j && j.czlonkowie) || {};
+      lista.forEach(function(c,i){
+        var u = dc[String(c.dcId||'').replace(/\D/g,'')], karta = el.querySelector('.file[data-i="'+i+'"]');
+        if(!u || !karta) return;
+        if(/^https:\/\/cdn\.discordapp\.com\//.test(u.avatar)){
+          var im = new Image(); im.alt = ''; im.onload = function(){ var p = karta.querySelector('.pic'); p.innerHTML = ''; p.appendChild(im); }; im.src = u.avatar;
+        }
+        karta.querySelector('.dcn').textContent = '@'+u.username;
+        karta.querySelector('.dcbox').style.display = '';
+        var st = STATUSY[u.status] ? u.status : 'offline';
+        karta.querySelector('.dot').className = 'dot on '+st;
+        var s = karta.querySelector('.st'); s.textContent = (STATUSY[st]||'') + (u.aktywnosc && st!=='offline' ? ' · '+u.aktywnosc : ''); s.style.display = '';
+      });
+    }).catch(function(){ pobierz(k+1); });
+  })(0);
 }
 wczytaj('data/ogloszenia.json', DOMYSLNE_OGL).then(pokazOgloszenia);
 wczytaj('data/ekipa.json', DOMYSLNA_EKIPA).then(pokazEkipe);

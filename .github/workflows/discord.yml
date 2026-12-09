@@ -1,0 +1,40 @@
+name: Discord – profile ekipy
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['data/ekipa.json']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: discord-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pobierz profile z Discorda
+        run: node scripts/discord-sync.mjs
+        env:
+          DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
+          DISCORD_GUILD_ID: ${{ secrets.DISCORD_GUILD_ID }}
+      - name: Zapisz zmiany
+        run: |
+          git config user.name "apex-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/discord.json 2>/dev/null || exit 0
+          git diff --cached --quiet && exit 0
+          git commit -m "Discord: profile ekipy"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
+          exit 1
