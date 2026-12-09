@@ -133,6 +133,70 @@
   .join li{font-family:"Special Elite",monospace;background:rgba(255,196,0,.12);color:var(--tape);padding:6px 12px;font-size:14px}
 
   footer{padding:30px 0 40px;color:var(--dim);font-size:13px;text-align:center}
+
+  /* ===================== ANIMACJE ===================== */
+  /* reflektory nad nagłówkiem */
+  .hero{position:relative}
+  .hero > *:not(.lights){position:relative;z-index:1}
+  .lights{position:absolute;inset:-60px -220px 0;overflow:hidden;pointer-events:none;z-index:0}
+  .beam{position:absolute;top:-30%;width:360px;height:170%;background:linear-gradient(to bottom,rgba(255,238,170,.18),rgba(255,238,170,0) 80%);clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);transform-origin:50% 0;filter:blur(8px);animation:sweep 9s ease-in-out infinite alternate}
+  .beam.b1{left:12%}
+  .beam.b2{right:8%;animation-duration:12s;animation-delay:-5s}
+  @keyframes sweep{from{transform:rotate(30deg)}to{transform:rotate(-30deg)}}
+
+  /* glitch napisu APEX BANDITS */
+  .hero h1{animation:glitch 7s infinite}
+  @keyframes glitch{
+    0%,90%,100%{text-shadow:4px 4px 0 #000;transform:none}
+    91%{text-shadow:-4px 0 var(--red),4px 0 #3aa0ff,4px 4px 0 #000;transform:translateX(3px) skewX(-6deg)}
+    93%{text-shadow:4px 0 var(--red),-4px 0 #3aa0ff;transform:translateX(-3px)}
+    95%{text-shadow:-2px 0 var(--red),2px 0 #3aa0ff,4px 4px 0 #000;transform:skewX(4deg)}
+    96%{text-shadow:4px 4px 0 #000;transform:none}}
+
+  /* maszyna do pisania */
+  .typing::after{content:"▌";animation:blink .7s steps(1) infinite;margin-left:2px}
+  @keyframes blink{50%{opacity:0}}
+
+  /* plakat WANTED się kołysze */
+  .wanted{transform-origin:50% -12px;animation:sway 6s ease-in-out infinite}
+  @keyframes sway{0%,100%{rotate:0deg}50%{rotate:-2.5deg}}
+
+  /* przycisk Discorda "pulsuje" */
+  .btn{position:relative}
+  .btn::after{content:"";position:absolute;inset:-3px;border:2px solid var(--tape);pointer-events:none;animation:ring 2.4s ease-out infinite}
+  @keyframes ring{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.18,1.6)}}
+
+  /* wjeżdżanie elementów przy przewijaniu */
+  .rv{opacity:0;translate:0 40px;transition:opacity .7s ease,translate .8s cubic-bezier(.2,.8,.2,1),transform .2s}
+  .rv.in{opacity:1;translate:0 0}
+  .brief li.rv{translate:-24px 0}
+  .brief li.rv.in{translate:0 0}
+  /* pinezki spadają */
+  .rv .pin{opacity:0;translate:0 -40px;transition:opacity .2s .45s,translate .45s .45s cubic-bezier(.3,1.8,.5,1)}
+  .rv.in .pin{opacity:1;translate:0 0}
+  /* pieczątki walą o papier */
+  .rv .stamp{opacity:0;scale:2.6;transition:opacity .15s .7s,scale .3s .7s cubic-bezier(.4,1.6,.6,1)}
+  .rv.in .stamp{opacity:.85;scale:1}
+  /* zdjęcia "wywołują się" jak polaroid */
+  .file.in .pic img{animation:develop 2.8s ease-out both}
+  @keyframes develop{from{filter:brightness(.15) sepia(1) blur(4px)}to{filter:contrast(1.05) saturate(.9)}}
+  /* podkreślenie nagłówków się rysuje */
+  .head h2{position:relative}
+  .head h2::after{content:"";position:absolute;left:0;bottom:-6px;height:4px;width:0;background:var(--tape);transition:width .8s .3s cubic-bezier(.2,.8,.2,1)}
+  .head.in h2::after{width:70px}
+  /* zaczernione słowo odsłania się po najechaniu */
+  .brief .x{transition:background .35s,color .35s;cursor:help}
+  .brief .x:hover{background:transparent;color:var(--red)}
+  /* kropka statusu online pulsuje */
+  .dot.online{animation:online 2s ease-in-out infinite}
+  @keyframes online{50%{box-shadow:0 0 0 5px rgba(59,165,93,.35)}}
+
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important}
+    .rv,.brief li.rv{opacity:1;translate:none}
+    .rv .pin{opacity:1;translate:none}.rv .stamp{opacity:.85;scale:1}
+    .beam{display:none}
+  }
 </style>
 </head>
 <body>
@@ -151,6 +215,7 @@
   </nav>
 
   <div class="hero">
+    <div class="lights" aria-hidden="true"><div class="beam b1"></div><div class="beam b2"></div></div>
     <div>
       <div class="label type">// AKTA SPRAWY NR 0001 · ROB RUN</div>
       <h1 class="stencil">APEX<br><span>BANDITS</span></h1>
@@ -205,7 +270,7 @@
         <li>Nie bądź toxic, ani do swoich, ani do randomów.</li>
         <li>Znikasz na dłużej niż 2 tygodnie? Napisz na dc. Nikt nie wywala za brak czasu.</li>
         <li>Nowym się pomaga, nie śmieje się z nich.</li>
-        <li>Ostatnie słowo ma szef. Reszta szczegółów: <span class="x">utajnione</span></li>
+        <li>Ostatnie słowo ma szef. Reszta szczegółów: <span class="x" title="najedź, żeby odtajnić">pytaj na dc</span></li>
       </ol>
       <div class="sign">podpisano: WEED [APEX]</div>
     </div>
@@ -312,5 +377,32 @@ wczytaj('data/ogloszenia.json', DOMYSLNE_OGL).then(pokazOgloszenia);
 wczytaj('data/ekipa.json', DOMYSLNA_EKIPA).then(pokazEkipe);
 </script>
 
+
+<script>
+// ===== Animacje: maszyna do pisania + wjeżdżanie elementów przy przewijaniu =====
+(function(){
+  var spokojnie = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var lab = document.querySelector('.hero .label');
+  if(lab && !spokojnie){
+    var pelny = lab.textContent, i = 0;
+    lab.textContent = ''; lab.classList.add('typing');
+    (function pisz(){ lab.textContent = pelny.slice(0, ++i); if(i < pelny.length) setTimeout(pisz, 45 + Math.random()*40); else setTimeout(function(){ lab.classList.remove('typing'); }, 1500); })();
+  }
+  var obs = (!spokojnie && 'IntersectionObserver' in window) ? new IntersectionObserver(function(wpisy){
+    wpisy.forEach(function(w){ if(w.isIntersecting){ w.target.classList.add('in'); obs.unobserve(w.target); } });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }) : null;
+  function oznacz(){
+    document.querySelectorAll('.head, .note, .file, .brief, .brief li, .join .card, .wanted').forEach(function(el){
+      if(el.classList.contains('rv')) return;
+      var nr = Array.prototype.indexOf.call(el.parentNode.children, el);
+      el.style.transitionDelay = el.matches('.brief li') ? (0.3 + nr*0.12)+'s, '+(0.3 + nr*0.12)+'s, 0s' : (nr*0.1)+'s, '+(nr*0.1)+'s, 0s';
+      el.classList.add('rv');
+      if(obs) obs.observe(el); else el.classList.add('in');
+    });
+  }
+  oznacz();
+  new MutationObserver(oznacz).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
 </body>
 </html>
