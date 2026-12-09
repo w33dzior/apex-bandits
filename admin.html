@@ -37,7 +37,7 @@
   .btn.small{font-size:13px;padding:5px 10px;margin:0;box-shadow:2px 2px 0 #000;border-width:2px}
   .btn.grey{background:#2a3a55;color:var(--txt)}
   .btn.red{background:var(--red);color:#fff}
-  .msg{margin-top:14px;font-size:14px;padding:10px 12px;display:none}
+  .msg{margin-top:14px;font-size:14px;padding:10px 12px;display:none;white-space:pre-wrap}
   .msg.ok{display:block;background:rgba(62,207,110,.12);color:var(--green)}
   .msg.err{display:block;background:rgba(224,32,47,.15);color:#ff7a85}
   .msg.info{display:block;background:rgba(255,196,0,.1);color:var(--tape)}
@@ -188,6 +188,10 @@ function gh(metoda, sciezka, body){
     if(r.status===404 && metoda==='GET') return null;
     if(!r.ok) return r.json().catch(function(){return {};}).then(function(j){
       var t = r.status===401 ? 'Zły albo wygasły token.' : r.status===403 ? 'Token nie ma uprawnień do zapisu (Contents: Read and write).' : (r.status===404 && metoda!=='GET') ? 'Token nie może zapisywać. Ustaw w tokenie: Only select repositories → apex-bandits oraz Contents: Read and write.' : r.status===404 ? 'Nie ma takiego repozytorium albo token go nie widzi.' : r.status===409 ? 'Ktoś zmienił plik w międzyczasie. Kliknij POŁĄCZ jeszcze raz.' : (j.message || 'Błąd '+r.status);
+      var tok = u.token, typ = /^github_pat_/.test(tok) ? 'fine-grained (github_pat_)' : /^ghp_/.test(tok) ? 'klasyczny (ghp_)' : 'nieznany typ';
+      var potrzebne = r.headers.get('x-accepted-github-permissions');
+      t += '\n\nDiagnostyka: '+metoda+' '+r.status+' · GitHub: '+(j.message||'-')+' · repo: '+u.repo+' · gałąź: '+u.branch
+         +' · token: '+typ+', '+tok.length+' znaków'+(potrzebne ? ' · GitHub wymaga: '+potrzebne : '');
       throw new Error(t);
     });
     return r.json();
