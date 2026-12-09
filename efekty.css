@@ -55,9 +55,10 @@ body.noktowizor::after{content:"";position:fixed;inset:0;z-index:8500;pointer-ev
 .rec b{color:#ff3b3b;animation:blink 1s steps(1) infinite}
 
 /* sejf w stopce */
-.sejf-btn{background:none;border:0;cursor:pointer;margin-left:10px;opacity:.35;transition:opacity .3s,transform .3s;vertical-align:middle}
+.sejf-btn{background:none;border:0;cursor:pointer;margin-left:8px;padding:8px;opacity:.6;transition:opacity .3s,transform .3s;vertical-align:middle;position:relative;z-index:5;animation:sejfmruga 4s ease-in-out infinite}
+@keyframes sejfmruga{0%,85%,100%{filter:none}90%{filter:drop-shadow(0 0 6px #ffc400)}}
 .sejf-btn:hover{opacity:1;transform:rotate(-8deg) scale(1.15)}
-.sejf-btn svg{width:22px;height:22px;display:block}
+.sejf-btn svg{width:26px;height:26px;display:block}
 .okno-tlo{position:fixed;inset:0;z-index:9700;background:rgba(0,0,0,.75);display:grid;place-items:center;animation:fade .2s}
 @keyframes fade{from{opacity:0}}
 .sejf{background:linear-gradient(145deg,#3a4250,#1d222b);border:4px solid #555e6c;border-radius:14px;padding:26px 24px 22px;width:min(340px,92vw);text-align:center;color:#dfe6f2;box-shadow:inset 0 0 0 6px #2a303a,0 30px 60px rgba(0,0,0,.7);animation:baner .3s ease-out}
@@ -68,6 +69,10 @@ body.noktowizor::after{content:"";position:fixed;inset:0;z-index:8500;pointer-ev
 .beben button{background:#2a303a;border:1px solid #555e6c;color:#dfe6f2;width:46px;height:26px;cursor:pointer;font-size:12px;border-radius:4px}
 .beben button:hover{background:#3a4250}
 .beben span{width:46px;height:56px;display:grid;place-items:center;background:#0d1016;border:2px solid #555e6c;border-radius:6px;font:400 30px "Black Ops One",Impact,monospace;color:var(--tape);text-shadow:0 0 8px rgba(255,196,0,.5)}
+.beben span{cursor:pointer;user-select:none;transition:border-color .2s,box-shadow .2s}
+.beben span.akt{border-color:var(--tape);box-shadow:0 0 0 2px rgba(255,196,0,.35)}
+.beben button{width:46px;height:30px}
+.sejf p small{opacity:.7}
 .beben span.kreci{animation:kreci .2s}
 @keyframes kreci{from{transform:translateY(-8px);opacity:.3}}
 .sejf .akcje{display:flex;gap:10px;justify-content:center;margin-top:18px}
