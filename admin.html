@@ -91,7 +91,18 @@
   .pv-dc .emb .de{white-space:pre-wrap;word-break:break-word;font-size:13.5px}
   .pv-dc .emb .fi{margin-top:8px;font-size:13px}.pv-dc .emb .fi b{display:block;color:#fff;font-size:12px}
   .pv-dc .emb .ts{background:#3f4147;padding:0 3px;border-radius:3px}
-  .pv-dc .emb .fo{margin-top:8px;font-size:11px;color:#949ba4}
+  .pv-dc .emb{position:relative;max-width:520px}
+  .pv-dc .emb .fo{margin-top:8px;font-size:11px;color:#949ba4;display:flex;align-items:center;gap:6px}
+  .pv-dc .emb .fo img,.pv-dc .emb .au img{width:18px;height:18px;border-radius:50%;margin:0;display:inline-block}
+  .pv-dc .emb .au{display:flex;align-items:center;gap:6px}
+  .pv-dc .emb .ti{color:#fff;font-size:15px}
+  .pv-dc .emb .fs{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:8px}
+  .pv-dc .emb .fi{flex:1 1 100%;margin-top:0}.pv-dc .emb .fi.in{flex:0 1 auto}
+  .pv-dc .emb .fi a,.pv-dc .de a{color:#00a8fc;font-weight:700}
+  .pv-dc .emb .th{position:absolute;top:12px;right:12px;width:60px;height:60px;border-radius:4px;margin:0}
+  .pv-dc .emb .im{max-height:none;width:100%;margin-top:12px}
+  .pv-dc img.av{object-fit:cover}
+  .pv-dc .godz{font-size:11px;color:#949ba4}
   .item{border-left:6px solid var(--typ,#ffc400)}
   .item .d{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
   .badge{font-size:10px;font-weight:800;padding:1px 6px;letter-spacing:.5px;font-family:Rubik,sans-serif}
@@ -288,18 +299,26 @@ function webhookBaza(){
   if(!/^https:\/\/(canary\.|ptb\.)?(discord|discordapp)\.com\/api\/(v\d+\/)?webhooks\/\d+\/[\w-]+$/.test(u)) throw new Error('To nie wygląda na link webhooka Discorda.');
   return u;
 }
+var TYPY_DC = { info:'Wieści z kryjówki', event:'Szykujemy skok', wazne:'Przeczytaj natychmiast', rekrutacja:'Szukamy ludzi do ekipy', wyniki:'Podział łupu' };
 function wiadomoscDc(o, ping){
-  var t = typ(o), emb = {
-    author: { name: t.ikona+' '+t.nazwa+' · [APEX] Apex Bandits' },
-    title: o.tytul.slice(0,256), description: o.tresc.slice(0,3500),
-    color: parseInt(t.kolor.slice(1),16), url: adresStrony()+'#plan',
-    footer: { text: (o.przypiete?'📌 przypięte · ':'')+'apex-bandits · ogłoszenie z '+dataPL(o.data) },
+  var t = typ(o), k = TYPY[o.typ] ? o.typ : 'info', strona = adresStrony(), logo = strona+'assets/dc/logo.png';
+  var opis = o.tresc.slice(0,3800);
+  var emb = {
+    author: { name: '[APEX] Apex Bandits  •  '+TYPY_DC[k], icon_url: logo, url: strona },
+    title: t.ikona+'  '+o.tytul.slice(0,240), url: strona+'#plan',
+    description: opis+'\n\u200b',
+    color: parseInt(t.kolor.slice(1),16),
+    fields: [],
+    footer: { text: (o.przypiete?'📌 Przypięte  •  ':'')+'Ogłoszenie z '+dataPL(o.data)+'  •  apex-bandits', icon_url: logo },
     timestamp: new Date().toISOString()
   };
-  if(o.kiedy){ var unix = Math.floor(new Date(o.kiedy)/1000); emb.fields = [{ name:'🗓️ Kiedy', value:'<t:'+unix+':F>\n⏱️ <t:'+unix+':R>' }]; }
-  if(/^https:\/\//.test(o.obraz||'')) emb.image = { url: o.obraz };
-  var w = { username:'APEX Bandits', embeds:[emb], allowed_mentions:{ parse: [] } };
-  if(ping){ w.content = '@'+ping; w.allowed_mentions.parse = ['everyone']; }
+  if(o.kiedy){ var unix = Math.floor(new Date(o.kiedy)/1000);
+    emb.fields.push({ name:'🗓️  Kiedy', value:'<t:'+unix+':F>', inline:true }, { name:'⏱️  Start', value:'<t:'+unix+':R>', inline:true }); }
+  emb.fields.push({ name:'\u200b', value:'**[🌐 Strona klanu]('+strona+')**  •  **[📢 Wszystkie ogłoszenia]('+strona+'#plan)**' });
+  if(/^https:\/\//.test(o.obraz||'')){ emb.image = { url: o.obraz }; emb.thumbnail = { url: logo }; }
+  else emb.image = { url: strona+'assets/dc/baner-'+k+'.png' };
+  var w = { username:'APEX Bandits', avatar_url: logo, embeds:[emb], allowed_mentions:{ parse: [] } };
+  if(ping){ w.content = (ping==='everyone'?'@everyone':'@here')+'  '+t.ikona+' **'+t.nazwa+'**'; w.allowed_mentions.parse = ['everyone']; }
   return w;
 }
 function dc(metoda, sciezka, body){
@@ -313,7 +332,7 @@ function dc(metoda, sciezka, body){
   });
 }
 function wyslijNaDiscorda(o, ping){ return dc('POST','?wait=true', wiadomoscDc(o, ping)).then(function(j){ o.dcMsgId = j.id; }); }
-function edytujNaDiscordzie(o){ var w = wiadomoscDc(o, null); delete w.username; delete w.content; return dc('PATCH','/messages/'+o.dcMsgId, w); }
+function edytujNaDiscordzie(o){ var w = wiadomoscDc(o, null); delete w.username; delete w.avatar_url; delete w.content; return dc('PATCH','/messages/'+o.dcMsgId, w); }
 function usunZDiscorda(o){ return dc('DELETE','/messages/'+o.dcMsgId); }
 
 // --- Widoki ---
@@ -410,15 +429,20 @@ function podglad(){
   $('pvStrona').innerHTML = '<div class="meta"><span class="typ'+(t.jasny?' jasny':'')+'" style="--typ:'+t.kolor+'">'+t.ikona+' '+t.nazwa+'</span>'+(o.przypiete?'<b>📌 PRZYPIĘTE</b>':'')+(o.nowe?'<span class="new">NOWE</span>':'')+'<span>'+dataPL(o.data)+'</span></div>'
     +'<h4>'+(esc(o.tytul)||'<i style="opacity:.4">Tytuł</i>')+'</h4><div class="tresc">'+(md(o.tresc)||'<i style="opacity:.4">Treść...</i>')+'</div>'
     +(ev?'<div class="ev">🗓️ '+esc(ev)+' · <b>ODLICZANIE</b></div>':'')+(o.obraz?'<img src="'+esc(o.obraz)+'" alt="" onerror="this.remove()">':'');
-  var dcOn = $('oDc').checked;
+  var dcOn = $('oDc').checked, w = wiadomoscDc(o, ping), e = w.embeds[0];
+  function dcMd(x){ return md(x).replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g,'<a>$1</a>'); }
   $('pvDc').style.setProperty('--typ', t.kolor);
   $('pvDc').style.opacity = dcOn ? 1 : .35;
-  $('pvDc').innerHTML = '<div class="kto"><div class="av">A</div><span class="nick">APEX Bandits</span><span class="bot">APP</span></div>'
-    +(ping?'<div><span class="men">@'+ping+'</span></div>':'')
-    +'<div class="emb"><div class="au">'+t.ikona+' '+t.nazwa+' · [APEX] Apex Bandits</div><div class="ti">'+(esc(o.tytul)||'Tytuł')+'</div><div class="de">'+(md(o.tresc)||'Treść...')+'</div>'
-    +(ev?'<div class="fi"><b>🗓️ Kiedy</b><span class="ts">'+esc(ev)+'</span><br>⏱️ <span class="ts">za X dni</span> <span style="opacity:.6">(każdy widzi swój czas)</span></div>':'')
-    +(o.obraz?'<img src="'+esc(o.obraz)+'" alt="" onerror="this.remove()">':'')
-    +'<div class="fo">'+(o.przypiete?'📌 przypięte · ':'')+'apex-bandits · ogłoszenie z '+dataPL(o.data)+'</div></div>';
+  $('pvDc').innerHTML = '<div class="kto"><img class="av" src="'+esc(w.avatar_url)+'" alt="" onerror="this.outerHTML=\'<div class=av>A</div>\'"><span class="nick">APEX Bandits</span><span class="bot">APP</span><span class="godz">dziś o '+new Date().toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})+'</span></div>'
+    +(w.content?'<div>'+dcMd(w.content).replace(/@(everyone|here)/,'<span class="men">@$1</span>')+'</div>':'')
+    +'<div class="emb"><div class="au"><img src="'+esc(e.author.icon_url)+'" alt="">'+esc(e.author.name)+'</div>'
+    +(e.thumbnail?'<img class="th" src="'+esc(e.thumbnail.url)+'" alt="">':'')
+    +'<div class="ti">'+esc(e.title)+'</div><div class="de">'+(o.tresc?dcMd(o.tresc):'Treść...')+'</div>'
+    +'<div class="fs">'+e.fields.map(function(f){
+        var v = f.value.indexOf('<t:')===0 ? '<span class="ts">'+esc(f.name.indexOf('Kiedy')>=0 ? ev : 'za X dni')+'</span>' : dcMd(f.value);
+        return '<div class="fi'+(f.inline?' in':'')+'">'+(f.name==='\u200b'?'':'<b>'+esc(f.name)+'</b>')+v+'</div>'; }).join('')+'</div>'
+    +(e.image?'<img class="im" src="'+esc(e.image.url)+'" alt="" onerror="this.remove()">':'')
+    +'<div class="fo"><img src="'+esc(e.footer.icon_url)+'" alt="">'+esc(e.footer.text)+' • dziś</div></div>';
 }
 ['oTyp','oData','oKiedy','oTytul','oTresc','oObraz','oNowe','oPin','oDc','oPing'].forEach(function(id){ $(id).addEventListener('input', podglad); $(id).addEventListener('change', podglad); });
 $('oTyp').addEventListener('change', function(){ if($('oTyp').value==='event' && !$('oKiedy').value) $('oKiedy').focus(); });
