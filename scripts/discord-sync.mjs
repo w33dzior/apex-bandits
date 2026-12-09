@@ -69,7 +69,7 @@ const wynik = await new Promise((resolve, reject) => {
     reject(new Error(BLEDY[ev.code] || ('Discord zamknął połączenie (kod ' + ev.code + ').')));
   };
   ws.onerror = () => {};
-}).catch(e => { console.error('BŁĄD: ' + e.message); process.exit(1); });
+}).catch(e => { console.error('::error title=Bot APEX::' + e.message); process.exit(1); });
 
 const dane = {};
 for (const id of ids) {
