@@ -32,15 +32,12 @@
     })();
   }
 
-  // ---------- celownik + latarka za myszką ----------
+  // ---------- latarka za myszką ----------
   if(mysz && !spokojnie){
-    var cel = document.body.appendChild(document.createElement('div')); cel.className = 'celownik';
     var lat = document.body.appendChild(document.createElement('div')); lat.className = 'latarka';
-    var mx = -200, my = -200, kx = mx, ky = my;
+    var mx = -200, my = -200;
     addEventListener('mousemove', function(e){ mx = e.clientX; my = e.clientY; lat.style.transform = 'translate(' + mx + 'px,' + my + 'px)'; }, { passive: true });
-    (function idz(){ kx += (mx - kx) * .22; ky += (my - ky) * .22; cel.style.transform = 'translate(' + kx + 'px,' + ky + 'px)'; requestAnimationFrame(idz); })();
-    document.addEventListener('mouseover', function(e){ cel.classList.toggle('nad', !!(e.target.closest && e.target.closest('a, button, .wanted, .tape, .file, nav .logo, .sejf-btn'))); });
-    document.addEventListener('mouseleave', function(){ mx = my = -200; });
+    document.addEventListener('mouseleave', function(){ lat.style.transform = 'translate(-999px,-999px)'; });
   }
 
   // ---------- kliknięcia: odciski palców na papierze, iskry wszędzie indziej ----------
