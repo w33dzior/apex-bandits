@@ -136,7 +136,12 @@
   .dc-tag{display:inline-flex;align-items:center;gap:6px;background:#5865f2;color:#fff;font-family:Rubik,sans-serif;font-size:13px;font-weight:600;padding:3px 9px;border-radius:4px;max-width:100%}
   .dc-tag svg{width:14px;height:14px;flex-shrink:0}
   .dc-tag span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .st{font-size:12px}
+  .st{display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin-top:8px}
+  .st .stan{display:inline-flex;align-items:center;gap:6px;font-family:Rubik,sans-serif;font-weight:800;font-size:11px;letter-spacing:1px;text-transform:uppercase;white-space:nowrap;padding:3px 9px 3px 7px;border:2px solid currentColor;rotate:-2deg}
+  .st .stan i{width:8px;height:8px;border-radius:50%;background:currentColor}
+  .st .stan.online{color:#23864a}.st .stan.idle{color:#b8770a}.st .stan.dnd{color:#c4262e}.st .stan.offline{color:#7a7f88}
+  .st .stan.online i{animation:online 2s ease-in-out infinite}
+  .st .gra{font-family:"Special Elite",monospace;font-size:13px;opacity:.85}
   .file .stamp{font-size:15px;padding:2px 8px;border-width:3px;right:14px;bottom:12px;transform:rotate(-8deg)}
   .file.has-stamp{padding-bottom:50px}
   @media(max-width:360px){.file{grid-template-columns:1fr}.polaroid{justify-self:start}}
@@ -421,7 +426,7 @@ document.getElementById('filtry').addEventListener('click', function(e){ var b =
 document.getElementById('wiecej').addEventListener('click', function(e){ if(e.target.closest('button')){ pokazWszystkie = true; pokazOgloszenia(); } });
 setInterval(function(){ document.querySelectorAll('.event[data-kiedy]').forEach(function(e){ var o = odliczanie(e.dataset.kiedy); e.className = 'event '+o.klasa; e.querySelector('.odl').textContent = o.tekst; }); }, 20000);
 var DC_IKONA='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.4 18.4 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18.1A19.9 19.9 0 0 0 6.2 21l1.3-2.1c-.7-.3-1.4-.6-2-1l.5-.4a14.2 14.2 0 0 0 12 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.8 19.8 0 0 0 6-3c.5-5.2-.8-9.7-3.5-13.6ZM8.3 15.3c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm7.4 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg>';
-var STATUSY={online:'na dc: online',idle:'na dc: zaraz wraca',dnd:'na dc: nie przeszkadzać',offline:'na dc: offline'};
+var STATUSY={online:'online',idle:'zaraz wraca',dnd:'nie przeszkadzać',offline:'offline'};
 function maska(kolor){ return '<svg viewBox="0 0 60 60"><circle cx="30" cy="22" r="13" fill="#555"/><rect x="10" y="40" width="40" height="22" rx="10" fill="#555"/><rect x="14" y="17" width="32" height="8" rx="4" fill="'+kolor+'"/></svg>'; }
 function bezpiecznyLink(u){ return /^https:\/\/[^\s"'<>]+$/.test(u||'') ? u : ''; }
 function pokazEkipe(lista){
@@ -456,7 +461,7 @@ function pokazEkipe(lista){
         karta.querySelector('.dcbox').style.display = '';
         var st = STATUSY[u.status] ? u.status : 'offline';
         karta.querySelector('.dot').className = 'dot on '+st;
-        var s = karta.querySelector('.st'); s.textContent = (STATUSY[st]||'') + (u.aktywnosc && st!=='offline' ? ' · '+u.aktywnosc : ''); s.style.display = '';
+        var s = karta.querySelector('.st'); s.innerHTML = '<span class="stan '+st+'"><i></i>'+STATUSY[st]+'</span>' + (u.aktywnosc && st!=='offline' ? '<span class="gra">▸ '+esc(u.aktywnosc)+'</span>' : ''); s.style.display = '';
       });
     }).catch(function(){ pobierz(k+1); });
   })(0);
