@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>[APEX] Panel szefa</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><polygon points='50,6 94,92 6,92' fill='%23ffc400'/><text x='50' y='82' font-size='40' text-anchor='middle' font-family='Arial Black' fill='%23111'>A</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Special+Elite&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{--night:#0a1220;--blue:#0f1d33;--line:#22324d;--grid:rgba(120,170,255,.08);--tape:#ffc400;--red:#e0202f;--green:#3ecf6e;--paper:#ece3cf;--ink:#1d1a16;--txt:#dfe6f2;--dim:#7f8da5}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Rubik,Arial,sans-serif;color:var(--txt);background:var(--night);
+    background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;padding-bottom:60px}
+  .wrap{max-width:900px;margin:0 auto;padding:0 18px}
+  .stencil{font-family:"Black Ops One",Impact,sans-serif;font-weight:400}
+  .type{font-family:"Special Elite","Courier New",monospace}
+  .top{display:flex;justify-content:space-between;align-items:center;padding:20px 0;border-bottom:2px solid var(--line);margin-bottom:26px}
+  .top h1{font-size:28px}.top h1 b{color:var(--tape)}
+  .top a{color:var(--dim);font-size:14px}
+  .box{background:var(--blue);border:1px solid var(--line);padding:22px;margin-bottom:24px}
+  .box h2{font-size:24px;margin-bottom:4px}
+  .box .hint{color:var(--dim);font-size:13px;margin-bottom:16px}
+  label{display:block;font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin:12px 0 5px}
+  input,textarea,select{width:100%;background:#0b1526;border:1px solid var(--line);color:var(--txt);font:inherit;font-size:15px;padding:10px 12px}
+  textarea{min-height:100px;resize:vertical}
+  input:focus,textarea:focus,select:focus{outline:2px solid var(--tape);outline-offset:-1px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:620px){.row{grid-template-columns:1fr}}
+  .check{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;color:var(--txt);text-transform:none;letter-spacing:0}
+  .check input{width:auto}
+  .btn{display:inline-block;background:var(--tape);color:#111;border:3px solid #111;box-shadow:4px 4px 0 #000;font-family:"Black Ops One",Impact,sans-serif;font-size:16px;padding:10px 18px;cursor:pointer;margin-top:16px}
+  .btn:hover{transform:translate(1px,1px);box-shadow:3px 3px 0 #000}
+  .btn:disabled{opacity:.5;cursor:wait}
+  .btn.small{font-size:13px;padding:5px 10px;margin:0;box-shadow:2px 2px 0 #000;border-width:2px}
+  .btn.grey{background:#2a3a55;color:var(--txt)}
+  .btn.red{background:var(--red);color:#fff}
+  .msg{margin-top:14px;font-size:14px;padding:10px 12px;display:none}
+  .msg.ok{display:block;background:rgba(62,207,110,.12);color:var(--green)}
+  .msg.err{display:block;background:rgba(224,32,47,.15);color:#ff7a85}
+  .msg.info{display:block;background:rgba(255,196,0,.1);color:var(--tape)}
+  .locked{opacity:.35;pointer-events:none}
+  .item{background:var(--paper);color:var(--ink);padding:12px 14px;margin-top:10px;display:flex;gap:12px;align-items:flex-start}
+  .item .body{flex:1;min-width:0}
+  .item .d{font-size:12px;opacity:.7}
+  .item h4{font-family:"Black Ops One",Impact,sans-serif;font-weight:400;font-size:18px}
+  .item p{font-family:"Special Elite",monospace;font-size:14px;white-space:pre-wrap;word-break:break-word}
+  .item .acts{display:flex;flex-direction:column;gap:6px}
+  .new{background:var(--red);color:#fff;font-size:11px;font-weight:800;padding:1px 6px;margin-left:6px}
+  table{width:100%;border-collapse:collapse;margin-top:6px}
+  td{padding:4px}
+  td input,td select{padding:8px}
+  th{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;text-align:left;padding:4px}
+  .status{display:inline-block;font-size:13px;padding:3px 10px;margin-left:10px}
+  .status.on{background:rgba(62,207,110,.15);color:var(--green)}
+  .status.off{background:rgba(224,32,47,.15);color:#ff7a85}
+  details{margin-top:10px;color:var(--dim);font-size:14px}
+  details summary{cursor:pointer;color:var(--tape)}
+  details ol{margin:10px 0 0 20px;line-height:1.7}
+  code{background:#0b1526;padding:1px 5px;color:var(--txt)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1 class="stencil"><b>[APEX]</b> PANEL SZEFA</h1>
+    <a href="index.html">← wróć na stronę</a>
+  </div>
+
+  <!-- KLUCZE -->
+  <div class="box">
+    <h2 class="stencil">KLUCZE DO SEJFU <span id="status" class="status off">nie połączono</span></h2>
+    <p class="hint">Wpisujesz to raz. Zapisuje się tylko w tej przeglądarce, na tym komputerze. Bez tokenu nikt nie zmieni strony, nawet jak znajdzie ten panel.</p>
+    <div class="row">
+      <div>
+        <label for="repo">Repozytorium (nick/nazwa)</label>
+        <input id="repo" placeholder="np. twojnick/apex-bandits" autocomplete="off">
+      </div>
+      <div>
+        <label for="branch">Gałąź</label>
+        <input id="branch" value="main" autocomplete="off">
+      </div>
+    </div>
+    <label for="token">Token GitHuba</label>
+    <input id="token" type="password" placeholder="github_pat_..." autocomplete="off">
+    <label for="webhook">Webhook Discorda (opcjonalnie, do wysyłania ogłoszeń na dc)</label>
+    <input id="webhook" type="password" placeholder="https://discord.com/api/webhooks/..." autocomplete="off">
+    <button class="btn" id="connect">POŁĄCZ</button>
+    <button class="btn grey" id="forget" type="button">WYLOGUJ (usuń klucze)</button>
+    <div class="msg" id="connectMsg"></div>
+    <details>
+      <summary>Jak zdobyć token GitHuba?</summary>
+      <ol>
+        <li>Na GitHubie: zdjęcie profilowe → <b>Settings</b> → <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>.</li>
+        <li>Nazwa np. <code>panel apex</code>, ważność np. 1 rok.</li>
+        <li><b>Repository access</b>: „Only select repositories” → wybierz repo ze stroną.</li>
+        <li><b>Permissions</b> → <b>Contents</b>: „Read and write”.</li>
+        <li>Kliknij Generate, skopiuj token i wklej tutaj. Nikomu go nie dawaj.</li>
+      </ol>
+    </details>
+    <details>
+      <summary>Jak zdobyć webhook Discorda?</summary>
+      <ol>
+        <li>Na Discordzie: kanał #ogłoszenia → koło zębate (Edytuj kanał) → <b>Integracje</b> → <b>Webhooki</b> → <b>Nowy webhook</b>.</li>
+        <li>Nazwij go np. <code>APEX</code>, kliknij <b>Kopiuj adres URL webhooka</b> i wklej tutaj.</li>
+        <li>Tego linku też nikomu nie dawaj, bo każdy z nim może pisać na ten kanał.</li>
+      </ol>
+    </details>
+  </div>
+
+  <div id="panel" class="locked">
+    <!-- NOWE OGŁOSZENIE -->
+    <div class="box">
+      <h2 class="stencil">NOWE OGŁOSZENIE</h2>
+      <p class="hint">Pojawi się w „Planie akcji” na stronie (po ok. 1 minucie) i, jeśli zaznaczysz, od razu na Discordzie.</p>
+      <div class="row">
+        <div><label for="oTytul">Tytuł</label><input id="oTytul" maxlength="80" placeholder="np. Skok w piątek"></div>
+        <div><label for="oData">Data</label><input id="oData" type="date"></div>
+      </div>
+      <label for="oTresc">Treść</label>
+      <textarea id="oTresc" maxlength="1500" placeholder="np. Piątek 20:00, zbiórka na dc. Kto nie może, niech da znać."></textarea>
+      <label class="check"><input type="checkbox" id="oNowe" checked> oznacz jako NOWE</label>
+      <label class="check"><input type="checkbox" id="oDc" checked> wyślij też na Discorda</label>
+      <label class="check"><input type="checkbox" id="oEveryone"> oznacz @everyone na Discordzie</label>
+      <button class="btn" id="publish">OPUBLIKUJ</button>
+      <div class="msg" id="publishMsg"></div>
+    </div>
+
+    <!-- LISTA OGŁOSZEŃ -->
+    <div class="box">
+      <h2 class="stencil">OGŁOSZENIA NA STRONIE</h2>
+      <p class="hint">Usunięcie znika ze strony. Wiadomości na Discordzie usuwasz na Discordzie.</p>
+      <div id="oglList"></div>
+      <div class="msg" id="oglMsg"></div>
+    </div>
+
+    <!-- EKIPA -->
+    <div class="box">
+      <h2 class="stencil">EKIPA</h2>
+      <p class="hint">Zmieniaj nicki, funkcje i kolejność. Kolor to kolor maski w teczce, pieczątka to czerwony napis (np. BOSS). Na koniec kliknij ZAPISZ EKIPĘ.</p>
+      <table>
+        <thead><tr><th>Nick</th><th>Funkcja</th><th>Maska</th><th>Pieczątka</th><th></th></tr></thead>
+        <tbody id="crewRows"></tbody>
+      </table>
+      <button class="btn grey" id="addMember" type="button">+ DODAJ CZŁONKA</button>
+      <button class="btn" id="saveCrew">ZAPISZ EKIPĘ</button>
+      <div class="msg" id="crewMsg"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+var KLUCZ = 'apex_admin';
+var stan = { ogl: [], oglSha: null, ekipa: [], ekipaSha: null };
+var $ = function(id){ return document.getElementById(id); };
+
+function ustawienia(){
+  return { repo: $('repo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/+$/,''),
+           branch: $('branch').value.trim() || 'main',
+           token: $('token').value.trim(),
+           webhook: $('webhook').value.trim() };
+}
+function zapiszUstawienia(){ localStorage.setItem(KLUCZ, JSON.stringify(ustawienia())); }
+function wczytajUstawienia(){
+  try { var u = JSON.parse(localStorage.getItem(KLUCZ) || '{}');
+    if(u.repo) $('repo').value = u.repo; if(u.branch) $('branch').value = u.branch;
+    if(u.token) $('token').value = u.token; if(u.webhook) $('webhook').value = u.webhook;
+    return !!(u.repo && u.token);
+  } catch(e){ return false; }
+}
+function msg(id, typ, tekst){ var m=$(id); m.className='msg '+typ; m.textContent=tekst; }
+function esc(t){ var d=document.createElement('div'); d.textContent=t==null?'':String(t); return d.innerHTML; }
+function dzis(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function dataPL(iso){ var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||''); return m ? m[3]+'.'+m[2]+'.'+m[1] : iso; }
+
+// --- GitHub API ---
+function b64encode(str){ var bytes=new TextEncoder().encode(str), bin=''; bytes.forEach(function(b){ bin+=String.fromCharCode(b); }); return btoa(bin); }
+function b64decode(b64){ var bin=atob(b64.replace(/\n/g,'')), bytes=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i); return new TextDecoder().decode(bytes); }
+function gh(metoda, sciezka, body){
+  var u = ustawienia();
+  return fetch('https://api.github.com/repos/'+u.repo+'/contents/'+sciezka+(metoda==='GET'?'?ref='+encodeURIComponent(u.branch)+'&t='+Date.now():''), {
+    method: metoda,
+    headers: { 'Authorization': 'Bearer '+u.token, 'Accept': 'application/vnd.github+json' },
+    body: body ? JSON.stringify(body) : undefined
+  }).then(function(r){
+    if(r.status===404 && metoda==='GET') return null;
+    if(!r.ok) return r.json().catch(function(){return {};}).then(function(j){
+      var t = r.status===401 ? 'Zły albo wygasły token.' : r.status===403 ? 'Token nie ma uprawnień do zapisu (Contents: Read and write).' : r.status===404 ? 'Nie ma takiego repozytorium albo token go nie widzi.' : r.status===409 ? 'Ktoś zmienił plik w międzyczasie. Kliknij POŁĄCZ jeszcze raz.' : (j.message || 'Błąd '+r.status);
+      throw new Error(t);
+    });
+    return r.json();
+  });
+}
+function pobierz(sciezka){
+  return gh('GET', sciezka).then(function(j){
+    if(!j) return { dane: [], sha: null };
+    return { dane: JSON.parse(b64decode(j.content)), sha: j.sha };
+  });
+}
+function zapisz(sciezka, dane, sha, opis){
+  var body = { message: opis, content: b64encode(JSON.stringify(dane, null, 2)+'\n'), branch: ustawienia().branch };
+  if(sha) body.sha = sha;
+  return gh('PUT', sciezka, body).then(function(j){ return j.content.sha; });
+}
+
+// --- Discord ---
+function wyslijNaDiscorda(o, everyone){
+  var u = ustawienia();
+  if(!u.webhook) return Promise.reject(new Error('Brak webhooka Discorda w kluczach.'));
+  if(!/^https:\/\/(canary\.|ptb\.)?(discord|discordapp)\.com\/api\/webhooks\//.test(u.webhook)) return Promise.reject(new Error('To nie wygląda na link webhooka Discorda.'));
+  var strona = location.href.replace(/admin\.html.*$/,'');
+  return fetch(u.webhook, {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({
+      username: 'APEX Bandits',
+      content: everyone ? '@everyone' : '',
+      allowed_mentions: { parse: everyone ? ['everyone'] : [] },
+      embeds: [{ title: '📢 '+o.tytul, description: o.tresc, color: 0xffc400, url: /^https?:/.test(strona) ? strona+'#plan' : undefined, footer: { text: '[APEX] Apex Bandits · '+dataPL(o.data) } }]
+    })
+  }).then(function(r){ if(!r.ok) throw new Error('Discord odrzucił wiadomość (błąd '+r.status+'). Sprawdź webhook.'); });
+}
+
+// --- Widoki ---
+function pokazOgl(){
+  var el = $('oglList');
+  if(!stan.ogl.length){ el.innerHTML = '<p class="hint">Brak ogłoszeń.</p>'; return; }
+  el.innerHTML = stan.ogl.map(function(o,i){
+    return '<div class="item"><div class="body"><div class="d">'+esc(dataPL(o.data))+(o.nowe?'<span class="new">NOWE</span>':'')+'</div><h4>'+esc(o.tytul)+'</h4><p>'+esc(o.tresc)+'</p></div>'
+      +'<div class="acts"><button class="btn small grey" data-nowe="'+i+'">'+(o.nowe?'zdejmij NOWE':'daj NOWE')+'</button><button class="btn small red" data-usun="'+i+'">usuń</button></div></div>';
+  }).join('');
+}
+function wierszEkipy(c){
+  c = c || { nick:'', funkcja:'Członek', kolor:'szary', pieczatka:'' };
+  var tr = document.createElement('tr');
+  tr.innerHTML = '<td><input class="cNick" maxlength="40" placeholder="nick"></td>'
+    +'<td><input class="cFunkcja" maxlength="40" placeholder="np. Członek"></td>'
+    +'<td><select class="cKolor"><option value="zolty">żółta</option><option value="czerwony">czerwona</option><option value="szary">szara</option></select></td>'
+    +'<td><input class="cPieczatka" maxlength="12" placeholder="np. BOSS"></td>'
+    +'<td style="white-space:nowrap"><button class="btn small grey" data-gora type="button">↑</button> <button class="btn small grey" data-dol type="button">↓</button> <button class="btn small red" data-wyrzuc type="button">✕</button></td>';
+  tr.querySelector('.cNick').value = c.nick; tr.querySelector('.cFunkcja').value = c.funkcja;
+  tr.querySelector('.cKolor').value = KOLOR_OK(c.kolor); tr.querySelector('.cPieczatka').value = c.pieczatka || '';
+  return tr;
+}
+function KOLOR_OK(k){ return ['zolty','czerwony','szary'].indexOf(k) >= 0 ? k : 'szary'; }
+function pokazEkipe(){ var tb=$('crewRows'); tb.innerHTML=''; stan.ekipa.forEach(function(c){ tb.appendChild(wierszEkipy(c)); }); }
+function zbierzEkipe(){
+  return Array.prototype.map.call($('crewRows').querySelectorAll('tr'), function(tr){
+    return { nick: tr.querySelector('.cNick').value.trim(), funkcja: tr.querySelector('.cFunkcja').value.trim(),
+             kolor: tr.querySelector('.cKolor').value, pieczatka: tr.querySelector('.cPieczatka').value.trim().toUpperCase() };
+  }).filter(function(c){ return c.nick; });
+}
+
+// --- Akcje ---
+function polacz(){
+  var u = ustawienia();
+  if(!/^[\w.-]+\/[\w.-]+$/.test(u.repo)) return msg('connectMsg','err','Wpisz repozytorium jako nick/nazwa, np. twojnick/apex-bandits.');
+  if(!u.token) return msg('connectMsg','err','Wklej token GitHuba.');
+  $('connect').disabled = true; msg('connectMsg','info','Łączę...');
+  Promise.all([pobierz('data/ogloszenia.json'), pobierz('data/ekipa.json')]).then(function(w){
+    stan.ogl = w[0].dane; stan.oglSha = w[0].sha; stan.ekipa = w[1].dane; stan.ekipaSha = w[1].sha;
+    zapiszUstawienia(); pokazOgl(); pokazEkipe();
+    $('panel').classList.remove('locked');
+    $('status').className='status on'; $('status').textContent='połączono';
+    msg('connectMsg','ok','Jesteś w środku, szefie. Ogłoszenia: '+stan.ogl.length+', ekipa: '+stan.ekipa.length+'.');
+  }).catch(function(e){ msg('connectMsg','err', e.message || 'Nie udało się połączyć.'); })
+    .finally(function(){ $('connect').disabled = false; });
+}
+function zapiszOgl(opis){
+  return zapisz('data/ogloszenia.json', stan.ogl, stan.oglSha, opis).then(function(sha){ stan.oglSha = sha; pokazOgl(); });
+}
+
+$('connect').onclick = polacz;
+$('forget').onclick = function(){
+  localStorage.removeItem(KLUCZ); $('token').value=''; $('webhook').value='';
+  $('panel').classList.add('locked'); $('status').className='status off'; $('status').textContent='nie połączono';
+  msg('connectMsg','info','Klucze usunięte z tej przeglądarki.');
+};
+$('oData').value = dzis();
+
+$('publish').onclick = function(){
+  var o = { data: $('oData').value || dzis(), tytul: $('oTytul').value.trim(), tresc: $('oTresc').value.trim(), nowe: $('oNowe').checked };
+  if(!o.tytul || !o.tresc) return msg('publishMsg','err','Wpisz tytuł i treść.');
+  var naDc = $('oDc').checked, everyone = $('oEveryone').checked;
+  if(naDc && !ustawienia().webhook) return msg('publishMsg','err','Zaznaczyłeś Discorda, ale nie ma webhooka w kluczach (albo odznacz „wyślij też na Discorda”).');
+  var btn = $('publish'); btn.disabled = true; msg('publishMsg','info','Publikuję...');
+  var poprzednie = stan.ogl.slice();
+  stan.ogl.unshift(o);
+  zapiszOgl('Ogłoszenie: '+o.tytul).then(function(){
+    var wynik = 'Ogłoszenie zapisane. Na stronie pojawi się za ok. 1 minutę.';
+    if(!naDc) return msg('publishMsg','ok', wynik);
+    return wyslijNaDiscorda(o, everyone).then(function(){ msg('publishMsg','ok', wynik+' Na Discorda poszło.'); })
+      .catch(function(e){ msg('publishMsg','err', wynik+' ALE Discord: '+e.message); });
+  }).then(function(){
+    if($('publishMsg').classList.contains('ok')){ $('oTytul').value=''; $('oTresc').value=''; $('oEveryone').checked=false; }
+  }).catch(function(e){ stan.ogl = poprzednie; pokazOgl(); msg('publishMsg','err', e.message); })
+    .finally(function(){ btn.disabled = false; });
+};
+
+$('oglList').onclick = function(ev){
+  var t = ev.target, i;
+  if(t.dataset.usun !== undefined){
+    i = +t.dataset.usun;
+    if(!confirm('Usunąć ogłoszenie „'+stan.ogl[i].tytul+'” ze strony?')) return;
+    var kopia = stan.ogl.slice(); var usuniete = stan.ogl.splice(i,1)[0];
+    zapiszOgl('Usunięto ogłoszenie: '+usuniete.tytul).then(function(){ msg('oglMsg','ok','Usunięte.'); })
+      .catch(function(e){ stan.ogl = kopia; pokazOgl(); msg('oglMsg','err', e.message); });
+  } else if(t.dataset.nowe !== undefined){
+    i = +t.dataset.nowe; stan.ogl[i].nowe = !stan.ogl[i].nowe;
+    zapiszOgl('Zmiana oznaczenia NOWE').then(function(){ msg('oglMsg','ok','Zapisane.'); })
+      .catch(function(e){ stan.ogl[i].nowe = !stan.ogl[i].nowe; pokazOgl(); msg('oglMsg','err', e.message); });
+  }
+};
+
+$('addMember').onclick = function(){ var tr = wierszEkipy(); $('crewRows').appendChild(tr); tr.querySelector('.cNick').focus(); };
+$('crewRows').onclick = function(ev){
+  var t = ev.target, tr = t.closest('tr'); if(!tr) return;
+  if(t.hasAttribute('data-wyrzuc')) tr.remove();
+  else if(t.hasAttribute('data-gora') && tr.previousElementSibling) tr.parentNode.insertBefore(tr, tr.previousElementSibling);
+  else if(t.hasAttribute('data-dol') && tr.nextElementSibling) tr.parentNode.insertBefore(tr.nextElementSibling, tr);
+};
+$('saveCrew').onclick = function(){
+  var nowa = zbierzEkipe(), btn = $('saveCrew');
+  btn.disabled = true; msg('crewMsg','info','Zapisuję...');
+  zapisz('data/ekipa.json', nowa, stan.ekipaSha, 'Aktualizacja ekipy').then(function(sha){
+    stan.ekipa = nowa; stan.ekipaSha = sha; pokazEkipe();
+    msg('crewMsg','ok','Ekipa zapisana (liczba osób: '+nowa.length+'). Na stronie za ok. 1 minutę.');
+  }).catch(function(e){ msg('crewMsg','err', e.message); }).finally(function(){ btn.disabled = false; });
+};
+
+if(wczytajUstawienia()) polacz();
+</script>
+</body>
+</html>

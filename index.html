@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>[APEX] Apex Bandits</title>
+<meta name="description" content="Apex Bandits [APEX] - polski klan w Rob Run. Wbijaj na dc.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><polygon points='50,6 94,92 6,92' fill='%23ffc400'/><text x='50' y='82' font-size='40' text-anchor='middle' font-family='Arial Black' fill='%23111'>A</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Special+Elite&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night:#0a1220; --blue:#0f1d33; --grid:rgba(120,170,255,.08); --grid2:rgba(120,170,255,.16);
+    --tape:#ffc400; --red:#e0202f; --paper:#ece3cf; --ink:#1d1a16; --txt:#dfe6f2; --dim:#7f8da5;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:Rubik,Arial,sans-serif;color:var(--txt);overflow-x:hidden;
+    background-color:var(--night);
+    background-image:
+      linear-gradient(var(--grid2) 1px,transparent 1px),linear-gradient(90deg,var(--grid2) 1px,transparent 1px),
+      linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+    background-size:120px 120px,120px 120px,24px 24px,24px 24px;
+  }
+  a{color:inherit}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  .stencil{font-family:"Black Ops One",Impact,sans-serif;font-weight:400}
+  .type{font-family:"Special Elite","Courier New",monospace}
+
+  /* police tape */
+  .tape{background:repeating-linear-gradient(-45deg,var(--tape) 0 28px,#111 28px 56px);padding:6px 0;overflow:hidden;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.5);position:relative;z-index:5}
+  .tape .track{display:flex;width:max-content;animation:slide var(--dur,30s) linear infinite}
+  .tape .track span{display:block;white-space:pre;background:var(--tape);color:#111;font-family:"Black Ops One",Impact,sans-serif;font-size:18px;letter-spacing:3px;padding:4px 0}
+  .tape.rev .track{animation-direction:reverse}
+  @keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  .tape.tilt{transform:rotate(-2deg) scale(1.04);margin:-10px 0}
+
+  /* nav */
+  nav{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+  nav .logo{font-size:24px;letter-spacing:2px}
+  nav .logo b{color:var(--tape)}
+  nav ul{list-style:none;display:flex;gap:4px}
+  nav ul a{display:block;text-decoration:none;font-family:"Special Elite",monospace;font-size:14px;padding:8px 14px;background:var(--paper);color:var(--ink);border-radius:6px 6px 0 0;transform:translateY(6px);transition:transform .15s}
+  nav ul a:hover{transform:translateY(0)}
+  @media(max-width:700px){nav ul{display:none}}
+
+  /* hero */
+  .hero{display:grid;grid-template-columns:1fr 360px;gap:40px;align-items:center;padding:50px 0 80px}
+  @media(max-width:860px){.hero{grid-template-columns:1fr}}
+  .hero .label{color:var(--tape);font-size:14px;letter-spacing:2px}
+  .hero h1{font-size:clamp(56px,9vw,104px);line-height:.95;margin:12px 0 18px;text-shadow:4px 4px 0 #000}
+  .hero h1 span{color:var(--tape)}
+  .hero p{max-width:470px;color:var(--dim);font-size:17px;line-height:1.6}
+  .hero p b{color:var(--txt)}
+  .btn{display:inline-flex;align-items:center;gap:10px;margin-top:26px;background:var(--tape);color:#111;text-decoration:none;font-family:"Black Ops One",Impact,sans-serif;font-size:18px;letter-spacing:1px;padding:14px 24px;border:3px solid #111;box-shadow:5px 5px 0 #000;transition:transform .1s,box-shadow .1s}
+  .btn:hover{transform:translate(2px,2px);box-shadow:3px 3px 0 #000}
+  .btn svg{width:22px;height:22px}
+
+  /* wanted poster */
+  .wanted{background:var(--paper);color:var(--ink);padding:22px 22px 26px;transform:rotate(3deg);box-shadow:0 20px 40px rgba(0,0,0,.6);position:relative;text-align:center}
+  .wanted::before{content:"";position:absolute;top:-12px;left:50%;width:70px;height:24px;margin-left:-35px;background:rgba(255,230,150,.7);transform:rotate(-4deg)}
+  .wanted h3{font-size:40px;letter-spacing:4px;line-height:1}
+  .wanted .sub{font-size:13px;letter-spacing:1px;margin:2px 0 14px}
+  .wanted .pic{background:#1a1a1a;padding:18px;border:4px solid var(--ink)}
+  .wanted .pic svg{width:100%;display:block}
+  .wanted .reward{font-size:26px;margin-top:12px}
+  .wanted .small{font-size:12px;margin-top:4px}
+  .stamp{position:absolute;font-family:"Black Ops One",Impact,sans-serif;color:var(--red);border:4px solid var(--red);padding:4px 12px;font-size:22px;letter-spacing:2px;opacity:.85;mix-blend-mode:multiply}
+  .wanted .stamp{right:-14px;bottom:110px;transform:rotate(-18deg)}
+
+  /* sections */
+  section{padding:80px 0}
+  .head{display:flex;align-items:baseline;gap:16px;margin-bottom:34px;flex-wrap:wrap}
+  .head h2{font-size:clamp(36px,6vw,56px);letter-spacing:1px}
+  .head .code{color:var(--dim);font-size:14px}
+
+  /* plan / news as blueprint notes */
+  .board{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
+  .note{background:var(--paper);color:var(--ink);padding:20px;box-shadow:0 10px 24px rgba(0,0,0,.5);position:relative}
+  .note:nth-child(3n+1){transform:rotate(-1.5deg)}
+  .note:nth-child(3n+2){transform:rotate(1deg)}
+  .note:nth-child(3n){transform:rotate(-.5deg)}
+  .note .new{background:var(--red);color:#fff;font-size:11px;font-family:Rubik,sans-serif;font-weight:800;padding:1px 6px;margin-left:6px}
+  .note .pin{position:absolute;top:-8px;left:50%;width:16px;height:16px;border-radius:50%;background:var(--red);box-shadow:0 2px 3px rgba(0,0,0,.5)}
+  .note .date{font-size:12px;opacity:.7}
+  .note h4{font-family:"Black Ops One",Impact,sans-serif;font-weight:400;font-size:22px;margin:6px 0}
+  .note p{font-family:"Special Elite","Courier New",monospace;font-size:15px;line-height:1.5}
+
+  /* crew dossiers */
+  .crew{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px}
+  .file{background:#d9c8a2;color:var(--ink);position:relative;padding:34px 18px 18px;border-radius:0 6px 6px 6px}
+  .file::before{content:attr(data-tab);position:absolute;top:-22px;left:0;background:#d9c8a2;padding:3px 14px;font-family:"Special Elite",monospace;font-size:12px;border-radius:6px 6px 0 0}
+  .file .photo{width:84px;height:100px;background:#2a2a2a;border:3px solid #fff;box-shadow:0 3px 6px rgba(0,0,0,.4);display:grid;place-items:center;transform:rotate(-3deg);float:right;margin:-14px -4px 8px 10px}
+  .file .photo svg{width:56px}
+  .file h4{font-family:"Black Ops One",Impact,sans-serif;font-weight:400;font-size:20px;word-break:break-all}
+  .file dl{font-family:"Special Elite",monospace;font-size:13px;margin-top:10px;clear:both}
+  .file dt{opacity:.6;font-size:11px;text-transform:uppercase}
+  .file dd{margin-bottom:6px}
+  .file .stamp{font-size:14px;padding:2px 8px;border-width:3px;right:12px;bottom:14px;transform:rotate(-12deg)}
+
+  /* rules = briefing */
+  .brief{background:var(--paper);color:var(--ink);padding:34px 34px 30px;position:relative;box-shadow:0 20px 40px rgba(0,0,0,.5);max-width:760px}
+  .brief .stamp{top:18px;right:20px;transform:rotate(8deg)}
+  .brief h3{font-size:14px;letter-spacing:2px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:18px}
+  .brief ol{font-family:"Special Elite","Courier New",monospace;font-size:16px;line-height:1.6;padding-left:24px}
+  .brief li{margin-bottom:10px}
+  .brief .x{background:var(--ink);color:var(--ink);padding:0 4px}
+  .brief .sign{margin-top:22px;font-family:"Special Elite",monospace;font-size:14px;text-align:right}
+
+  /* join */
+  .join{text-align:center}
+  .join .card{display:inline-block;background:var(--blue);border:2px dashed var(--tape);padding:40px 34px;max-width:620px}
+  .join h2{font-size:clamp(34px,6vw,54px)}
+  .join p{color:var(--dim);margin:12px 0 4px;font-size:17px}
+  .join ul{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:18px 0 6px}
+  .join li{font-family:"Special Elite",monospace;background:rgba(255,196,0,.12);color:var(--tape);padding:6px 12px;font-size:14px}
+
+  footer{padding:30px 0 40px;color:var(--dim);font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+
+<div class="tape" data-text="CRIME SCENE · NIE PRZEKRACZAĆ · [APEX] · "></div>
+
+<div class="wrap">
+  <nav>
+    <div class="logo stencil"><b>[APEX]</b> BANDITS</div>
+    <ul>
+      <li><a href="#plan">plan</a></li>
+      <li><a href="#ekipa">ekipa</a></li>
+      <li><a href="#zasady">zasady</a></li>
+      <li><a href="#dolacz">dołącz</a></li>
+    </ul>
+  </nav>
+
+  <div class="hero">
+    <div>
+      <div class="label type">// AKTA SPRAWY NR 0001 · ROB RUN</div>
+      <h1 class="stencil">APEX<br><span>BANDITS</span></h1>
+      <p><b>Polski klan w Rob Run.</b> Wchodzimy cicho, wychodzimy z łupem. Gramy wieczorami na dc, nie spinamy się, ale jak jest skok, to każdy wie, co robi.</p>
+      <a class="btn" href="https://discord.gg/BBtKsjrtQe" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.4 18.4 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18.1A19.9 19.9 0 0 0 6.2 21l1.3-2.1c-.7-.3-1.4-.6-2-1l.5-.4a14.2 14.2 0 0 0 12 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.8 19.8 0 0 0 6-3c.5-5.2-.8-9.7-3.5-13.6ZM8.3 15.3c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm7.4 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg>
+        WBIJAJ NA DC
+      </a>
+    </div>
+
+    <div class="wanted">
+      <h3 class="stencil">WANTED</h3>
+      <div class="sub type">POSZUKIWANI ZA NAPADY</div>
+      <div class="pic">
+        <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" aria-label="logo APEX">
+          <polygon points="200,20 380,360 20,360" fill="#ffc400"/>
+          <polygon points="200,70 338,334 62,334" fill="#1a1a1a"/>
+          <path d="M110 215 Q200 175 290 215 L282 252 Q240 268 216 246 L200 236 L184 246 Q160 268 118 252 Z" fill="#ffc400"/>
+          <ellipse cx="160" cy="226" rx="20" ry="11" fill="#1a1a1a"/>
+          <ellipse cx="240" cy="226" rx="20" ry="11" fill="#1a1a1a"/>
+          <path d="M290 215 L330 200 L318 222 L338 232 L284 240 Z" fill="#e0202f"/>
+          <text x="200" y="318" text-anchor="middle" font-family="Black Ops One, Impact, sans-serif" font-size="60" letter-spacing="4" fill="#ffc400">APEX</text>
+        </svg>
+      </div>
+      <div class="reward stencil">$ 1 000 000</div>
+      <div class="small type">żywi albo... na Discordzie</div>
+      <div class="stamp">ZBIEGLI</div>
+    </div>
+  </div>
+</div>
+
+<div class="tape tilt" data-text="POLICE LINE · DO NOT CROSS · "></div>
+
+<div class="wrap">
+  <section id="plan">
+    <div class="head"><h2 class="stencil">PLAN AKCJI</h2><span class="code type">tablica ogłoszeń</span></div>
+    <div class="board" id="board"><p class="type" style="color:var(--dim)">ładowanie ogłoszeń...</p></div>
+  </section>
+
+  <section id="ekipa">
+    <div class="head"><h2 class="stencil">EKIPA</h2><span class="code type">teczki osobowe, poufne</span></div>
+    <div class="crew" id="crew"></div>
+  </section>
+
+  <section id="zasady">
+    <div class="head"><h2 class="stencil">KODEKS</h2><span class="code type">przeczytaj przed akcją</span></div>
+    <div class="brief">
+      <div class="stamp">TOP SECRET</div>
+      <h3 class="type">BRIEFING · DLA CZŁONKÓW [APEX]</h3>
+      <ol>
+        <li>Grasz z nami, to tag <b>[APEX]</b> przed nickiem.</li>
+        <li>Zero cheatów. Złapiemy, to kick bez gadania.</li>
+        <li>Nie bądź toxic, ani do swoich, ani do randomów.</li>
+        <li>Znikasz na dłużej niż 2 tygodnie? Napisz na dc. Nikt nie wywala za brak czasu.</li>
+        <li>Nowym się pomaga, nie śmieje się z nich.</li>
+        <li>Ostatnie słowo ma szef. Reszta szczegółów: <span class="x">utajnione</span></li>
+      </ol>
+      <div class="sign">podpisano: szef [APEX]</div>
+    </div>
+  </section>
+
+  <section id="dolacz" class="join">
+    <div class="card">
+      <h2 class="stencil">SZUKAMY LUDZI<br>DO <span style="color:var(--tape)">EKIPY</span></h2>
+      <p>Jak masz to, to pisz:</p>
+      <ul>
+        <li>mózg</li>
+        <li>mikrofon</li>
+        <li>sprawne ręce</li>
+        <li>minimum 12 lat</li>
+        <li>częste granie</li>
+      </ul>
+      <a class="btn" href="https://discord.gg/BBtKsjrtQe" target="_blank" rel="noopener">DOŁĄCZ PRZEZ DISCORDA</a>
+    </div>
+  </section>
+</div>
+
+<footer class="type">[APEX] Apex Bandits · 2026</footer>
+
+<script>
+// Taśmy policyjne: dwie identyczne połówki tekstu, przesuwane o -50%,
+// dzięki czemu koniec animacji idealnie łączy się z początkiem.
+function buildTapes(){
+  document.querySelectorAll('.tape').forEach(function(tape){
+    var text = tape.dataset.text;
+    tape.innerHTML = '';
+    var track = document.createElement('div');
+    track.className = 'track';
+    var half = document.createElement('span');
+    track.appendChild(half);
+    tape.appendChild(track);
+    var need = Math.max(window.innerWidth, screen.width || 0, 1920) * 1.3;
+    half.textContent = text;
+    var unit = half.offsetWidth || 300;
+    var count = Math.ceil(need / unit) + 1;
+    half.textContent = text.repeat(count);
+    track.appendChild(half.cloneNode(true));
+    track.style.setProperty('--dur', (half.offsetWidth / 70) + 's');
+  });
+}
+var tapeTimer;
+window.addEventListener('resize', function(){ clearTimeout(tapeTimer); tapeTimer = setTimeout(buildTapes, 200); });
+if (document.fonts && document.fonts.ready) { document.fonts.ready.then(buildTapes); } else { buildTapes(); }
+buildTapes();
+
+// ===== Ogłoszenia i ekipa: dane z plików data/*.json (edytowane w admin.html) =====
+var DOMYSLNE_OGL = [{"data":"2026-12-09","tytul":"Mamy kryjówkę","tresc":"Strona stoi. Rekrutacja otwarta, pisz na dc na #rekrutacja.","nowe":true}];
+var DOMYSLNA_EKIPA = [{"nick":"nick_lidera","funkcja":"Szef / lider","kolor":"zolty","pieczatka":"BOSS"},{"nick":"nick","funkcja":"Prawa ręka","kolor":"czerwony","pieczatka":""},{"nick":"nick","funkcja":"Członek","kolor":"szary","pieczatka":""},{"nick":"nick","funkcja":"Członek","kolor":"szary","pieczatka":""}];
+var KOLORY = {zolty:'#ffc400', czerwony:'#e0202f', szary:'#999'};
+function esc(t){ var d=document.createElement('div'); d.textContent = t==null ? '' : String(t); return d.innerHTML; }
+function dataPL(iso){ var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||''); return m ? m[3]+'.'+m[2]+'.'+m[1] : esc(iso); }
+function wczytaj(plik, domyslne){
+  return fetch(plik+'?v='+Date.now(), {cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); }).catch(function(){ return domyslne; });
+}
+function pokazOgloszenia(lista){
+  var el=document.getElementById('board');
+  if(!lista.length){ el.innerHTML='<p class="type" style="color:var(--dim)">Na razie cisza. Szef jeszcze nic nie wrzucił.</p>'; return; }
+  el.innerHTML = lista.map(function(o){
+    return '<div class="note"><span class="pin"></span><div class="date type">'+dataPL(o.data)+(o.nowe?'<span class="new">NOWE</span>':'')+'</div><h4>'+esc(o.tytul)+'</h4><p>'+esc(o.tresc).replace(/\n/g,'<br>')+'</p></div>';
+  }).join('');
+}
+function pokazEkipe(lista){
+  document.getElementById('crew').innerHTML = lista.map(function(c,i){
+    var kolor = KOLORY[c.kolor] || KOLORY.szary;
+    return '<div class="file" data-tab="TECZKA '+String(i+1).padStart(3,'0')+'">'
+      +'<div class="photo"><svg viewBox="0 0 60 60"><circle cx="30" cy="22" r="13" fill="#555"/><rect x="10" y="40" width="40" height="22" rx="10" fill="#555"/><rect x="14" y="17" width="32" height="8" rx="4" fill="'+kolor+'"/></svg></div>'
+      +'<h4>'+esc(c.nick)+'</h4><dl><dt>funkcja</dt><dd>'+esc(c.funkcja)+'</dd></dl>'
+      +(c.pieczatka?'<div class="stamp">'+esc(c.pieczatka)+'</div>':'')+'</div>';
+  }).join('');
+}
+wczytaj('data/ogloszenia.json', DOMYSLNE_OGL).then(pokazOgloszenia);
+wczytaj('data/ekipa.json', DOMYSLNA_EKIPA).then(pokazEkipe);
+</script>
+
+</body>
+</html>
