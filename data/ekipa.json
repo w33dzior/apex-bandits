@@ -3,12 +3,16 @@
     "nick": "WEED",
     "funkcja": "Lider",
     "kolor": "zolty",
-    "pieczatka": "BOSS"
+    "pieczatka": "BOSS",
+    "dcNick": ".w33d",
+    "dcId": "1281274215273861205"
   },
   {
     "nick": "Kacprysia",
     "funkcja": "Zastępca Lidera",
     "kolor": "czerwony",
-    "pieczatka": ""
+    "pieczatka": "",
+    "dcNick": "sigma123f9",
+    "dcId": "1457338386309320715"
   }
 ]
