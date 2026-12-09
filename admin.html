@@ -187,7 +187,7 @@ function gh(metoda, sciezka, body){
   }).then(function(r){
     if(r.status===404 && metoda==='GET') return null;
     if(!r.ok) return r.json().catch(function(){return {};}).then(function(j){
-      var t = r.status===401 ? 'Zły albo wygasły token.' : r.status===403 ? 'Token nie ma uprawnień do zapisu (Contents: Read and write).' : r.status===404 ? 'Nie ma takiego repozytorium albo token go nie widzi.' : r.status===409 ? 'Ktoś zmienił plik w międzyczasie. Kliknij POŁĄCZ jeszcze raz.' : (j.message || 'Błąd '+r.status);
+      var t = r.status===401 ? 'Zły albo wygasły token.' : r.status===403 ? 'Token nie ma uprawnień do zapisu (Contents: Read and write).' : (r.status===404 && metoda!=='GET') ? 'Token nie może zapisywać. Ustaw w tokenie: Only select repositories → apex-bandits oraz Contents: Read and write.' : r.status===404 ? 'Nie ma takiego repozytorium albo token go nie widzi.' : r.status===409 ? 'Ktoś zmienił plik w międzyczasie. Kliknij POŁĄCZ jeszcze raz.' : (j.message || 'Błąd '+r.status);
       throw new Error(t);
     });
     return r.json();
