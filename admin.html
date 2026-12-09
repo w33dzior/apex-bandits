@@ -65,6 +65,39 @@
   details summary{cursor:pointer;color:var(--tape)}
   details ol{margin:10px 0 0 20px;line-height:1.7}
   code{background:#0b1526;padding:1px 5px;color:var(--txt)}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  @media(max-width:620px){.row3{grid-template-columns:1fr}}
+  .tryb{display:inline-block;font-size:12px;background:var(--tape);color:#111;padding:2px 8px;margin-left:8px;font-family:Rubik,sans-serif;font-weight:800;vertical-align:middle}
+  .podglady{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+  @media(max-width:760px){.podglady{grid-template-columns:1fr}}
+  .podglady h5{font-size:11px;color:var(--dim);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;font-weight:600}
+  .pv-strona{background:var(--paper);color:var(--ink);padding:16px;border-top:6px solid var(--typ,#ffc400)}
+  .pv-strona .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:11px}
+  .pv-strona .typ{font-weight:800;font-size:10px;letter-spacing:1px;color:#fff;background:var(--typ);padding:2px 6px}
+  .pv-strona .typ.jasny{color:#111}
+  .pv-strona h4{font-family:"Black Ops One",Impact,sans-serif;font-weight:400;font-size:19px;margin:6px 0}
+  .pv-strona .tresc{font-family:"Special Elite",monospace;font-size:14px;line-height:1.5;word-break:break-word}
+  .pv-strona .ev{margin-top:10px;background:#111;color:#fff;padding:8px 10px;font-size:13px}
+  .pv-strona .ev b{color:var(--tape);font-family:"Black Ops One",Impact,sans-serif;font-weight:400}
+  .pv-strona img,.pv-dc img{display:block;max-width:100%;max-height:160px;margin-top:10px;border-radius:4px}
+  .pv-dc{background:#313338;color:#dbdee1;padding:12px 14px;border-radius:6px;font-family:"gg sans","Noto Sans",Rubik,sans-serif;font-size:14px}
+  .pv-dc .kto{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .pv-dc .av{width:34px;height:34px;border-radius:50%;background:#ffc400;display:grid;place-items:center;color:#111;font-weight:800;font-size:15px}
+  .pv-dc .nick{font-weight:600;color:#fff}.pv-dc .bot{background:#5865f2;color:#fff;font-size:10px;padding:1px 4px;border-radius:3px;font-weight:700}
+  .pv-dc .men{background:rgba(88,101,242,.3);color:#c9cdfb;padding:0 2px;border-radius:3px}
+  .pv-dc .emb{margin-top:6px;background:#2b2d31;border-left:4px solid var(--typ,#ffc400);border-radius:4px;padding:10px 14px}
+  .pv-dc .emb .au{font-size:12px;font-weight:600;color:#fff}
+  .pv-dc .emb .ti{font-weight:700;color:#00a8fc;margin:4px 0}
+  .pv-dc .emb .de{white-space:pre-wrap;word-break:break-word;font-size:13.5px}
+  .pv-dc .emb .fi{margin-top:8px;font-size:13px}.pv-dc .emb .fi b{display:block;color:#fff;font-size:12px}
+  .pv-dc .emb .ts{background:#3f4147;padding:0 3px;border-radius:3px}
+  .pv-dc .emb .fo{margin-top:8px;font-size:11px;color:#949ba4}
+  .item{border-left:6px solid var(--typ,#ffc400)}
+  .item .d{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .badge{font-size:10px;font-weight:800;padding:1px 6px;letter-spacing:.5px;font-family:Rubik,sans-serif}
+  .badge.dc{background:#5865f2;color:#fff}.badge.nodc{background:#bbb;color:#333}.badge.pin{background:#ffc400;color:#111}.badge.ev{background:#111;color:#ffc400}
+  .item .acts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .item .acts .btn.small{font-size:11px;padding:5px 8px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -116,27 +149,47 @@
   </div>
 
   <div id="panel" class="locked">
-    <!-- NOWE OGŁOSZENIE -->
-    <div class="box">
-      <h2 class="stencil">NOWE OGŁOSZENIE</h2>
-      <p class="hint">Pojawi się w „Ogłoszeniach” na stronie (po ok. 1 minucie) i, jeśli zaznaczysz, od razu na Discordzie.</p>
-      <div class="row">
-        <div><label for="oTytul">Tytuł</label><input id="oTytul" maxlength="80" placeholder="np. Skok w piątek"></div>
-        <div><label for="oData">Data</label><input id="oData" type="date"></div>
+    <!-- NOWE / EDYCJA OGŁOSZENIA -->
+    <div class="box" id="edytor">
+      <h2 class="stencil"><span id="edTytul">NOWE OGŁOSZENIE</span></h2>
+      <p class="hint">Na stronie pojawi się po ok. 1 minucie, na Discordzie od razu. Formatowanie: <code>**pogrubienie**</code>, <code>*kursywa*</code>, <code>__podkreślenie__</code>, linki same się robią klikalne.</p>
+      <div class="row3">
+        <div><label for="oTyp">Rodzaj</label><select id="oTyp">
+          <option value="info">📢 Info</option><option value="event">🎯 Event</option><option value="wazne">🚨 Ważne</option>
+          <option value="rekrutacja">🕵️ Rekrutacja</option><option value="wyniki">🏆 Wyniki</option></select></div>
+        <div><label for="oData">Data ogłoszenia</label><input id="oData" type="date"></div>
+        <div><label for="oKiedy">Kiedy event (opcjonalnie)</label><input id="oKiedy" type="datetime-local"></div>
       </div>
+      <label for="oTytul">Tytuł</label>
+      <input id="oTytul" maxlength="100" placeholder="np. Skok w piątek">
       <label for="oTresc">Treść</label>
-      <textarea id="oTresc" maxlength="1500" placeholder="np. Piątek 20:00, zbiórka na dc. Kto nie może, niech da znać."></textarea>
-      <label class="check"><input type="checkbox" id="oNowe" checked> oznacz jako NOWE</label>
-      <label class="check"><input type="checkbox" id="oDc" checked> wyślij też na Discorda</label>
-      <label class="check"><input type="checkbox" id="oEveryone"> oznacz @everyone na Discordzie</label>
+      <textarea id="oTresc" maxlength="1800" placeholder="np. **Piątek 20:00**, zbiórka na dc. Kto nie może, niech da znać."></textarea>
+      <label for="oObraz">Obrazek (link, opcjonalnie)</label>
+      <input id="oObraz" maxlength="500" placeholder="https://...png / .jpg / .gif">
+      <div class="row">
+        <div>
+          <label class="check"><input type="checkbox" id="oNowe" checked> znaczek NOWE</label>
+          <label class="check"><input type="checkbox" id="oPin"> 📌 przypnij na górze strony</label>
+        </div>
+        <div>
+          <label class="check"><input type="checkbox" id="oDc" checked> <span id="oDcTxt">wyślij też na Discorda</span></label>
+          <label for="oPing" style="margin-top:8px">Oznacz na Discordzie</label>
+          <select id="oPing"><option value="">nikogo</option><option value="here">@here (tylko online)</option><option value="everyone">@everyone (wszystkich)</option></select>
+        </div>
+      </div>
+      <div class="podglady">
+        <div><h5>Podgląd na stronie</h5><div class="pv-strona" id="pvStrona"></div></div>
+        <div><h5>Podgląd na Discordzie</h5><div class="pv-dc" id="pvDc"></div></div>
+      </div>
       <button class="btn" id="publish">OPUBLIKUJ</button>
+      <button class="btn grey" id="anuluj" type="button" style="display:none">ANULUJ EDYCJĘ</button>
       <div class="msg" id="publishMsg"></div>
     </div>
 
     <!-- LISTA OGŁOSZEŃ -->
     <div class="box">
-      <h2 class="stencil">OGŁOSZENIA NA STRONIE</h2>
-      <p class="hint">Usunięcie znika ze strony. Wiadomości na Discordzie usuwasz na Discordzie.</p>
+      <h2 class="stencil">OGŁOSZENIA</h2>
+      <p class="hint">Edycja i usuwanie działają też na Discordzie dla ogłoszeń wysłanych przez ten panel (znaczek „NA DC”).</p>
       <div id="oglList"></div>
       <div class="msg" id="oglMsg"></div>
     </div>
@@ -220,29 +273,65 @@ function zapisz(sciezka, dane, sha, opis){
 }
 
 // --- Discord ---
-function wyslijNaDiscorda(o, everyone){
-  var u = ustawienia();
-  if(!u.webhook) return Promise.reject(new Error('Brak webhooka Discorda w kluczach.'));
-  if(!/^https:\/\/(canary\.|ptb\.)?(discord|discordapp)\.com\/api\/webhooks\//.test(u.webhook)) return Promise.reject(new Error('To nie wygląda na link webhooka Discorda.'));
-  var strona = location.href.replace(/admin\.html.*$/,'');
-  return fetch(u.webhook, {
-    method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({
-      username: 'APEX Bandits',
-      content: everyone ? '@everyone' : '',
-      allowed_mentions: { parse: everyone ? ['everyone'] : [] },
-      embeds: [{ title: '📢 '+o.tytul, description: o.tresc, color: 0xffc400, url: /^https?:/.test(strona) ? strona+'#plan' : undefined, footer: { text: '[APEX] Apex Bandits · '+dataPL(o.data) } }]
-    })
-  }).then(function(r){ if(!r.ok) throw new Error('Discord odrzucił wiadomość (błąd '+r.status+'). Sprawdź webhook.'); });
+var TYPY = {
+  info:       { nazwa:'INFO',       ikona:'📢', kolor:'#ffc400', jasny:true },
+  event:      { nazwa:'EVENT',      ikona:'🎯', kolor:'#2f7de1' },
+  wazne:      { nazwa:'WAŻNE',      ikona:'🚨', kolor:'#e0202f' },
+  rekrutacja: { nazwa:'REKRUTACJA', ikona:'🕵️', kolor:'#239a52' },
+  wyniki:     { nazwa:'WYNIKI',     ikona:'🏆', kolor:'#8a4fd6' }
+};
+function typ(o){ return TYPY[o.typ] || TYPY.info; }
+function adresStrony(){ var s = location.href.replace(/admin\.html.*$/,''); return /^https:/.test(s) ? s : 'https://w33dzior.github.io/apex-bandits/'; }
+function webhookBaza(){
+  var u = ustawienia().webhook.split('?')[0].replace(/\/+$/,'');
+  if(!u) throw new Error('Brak webhooka Discorda w kluczach.');
+  if(!/^https:\/\/(canary\.|ptb\.)?(discord|discordapp)\.com\/api\/(v\d+\/)?webhooks\/\d+\/[\w-]+$/.test(u)) throw new Error('To nie wygląda na link webhooka Discorda.');
+  return u;
 }
+function wiadomoscDc(o, ping){
+  var t = typ(o), emb = {
+    author: { name: t.ikona+' '+t.nazwa+' · [APEX] Apex Bandits' },
+    title: o.tytul.slice(0,256), description: o.tresc.slice(0,3500),
+    color: parseInt(t.kolor.slice(1),16), url: adresStrony()+'#plan',
+    footer: { text: (o.przypiete?'📌 przypięte · ':'')+'apex-bandits · ogłoszenie z '+dataPL(o.data) },
+    timestamp: new Date().toISOString()
+  };
+  if(o.kiedy){ var unix = Math.floor(new Date(o.kiedy)/1000); emb.fields = [{ name:'🗓️ Kiedy', value:'<t:'+unix+':F>\n⏱️ <t:'+unix+':R>' }]; }
+  if(/^https:\/\//.test(o.obraz||'')) emb.image = { url: o.obraz };
+  var w = { username:'APEX Bandits', embeds:[emb], allowed_mentions:{ parse: [] } };
+  if(ping){ w.content = '@'+ping; w.allowed_mentions.parse = ['everyone']; }
+  return w;
+}
+function dc(metoda, sciezka, body){
+  var url;
+  try { url = webhookBaza()+sciezka; } catch(e){ return Promise.reject(e); }
+  return fetch(url, { method: metoda, headers: body?{'Content-Type':'application/json'}:{}, body: body?JSON.stringify(body):undefined }).then(function(r){
+    if(r.status===404 && metoda!=='POST') { var e = new Error('Tej wiadomości nie ma już na Discordzie.'); e.brak = true; throw e; }
+    if(r.status===429) throw new Error('Discord: za dużo naraz, odczekaj chwilę.');
+    if(!r.ok) throw new Error('Discord odrzucił wiadomość (błąd '+r.status+'). Sprawdź webhook.');
+    return r.status===204 ? null : r.json();
+  });
+}
+function wyslijNaDiscorda(o, ping){ return dc('POST','?wait=true', wiadomoscDc(o, ping)).then(function(j){ o.dcMsgId = j.id; }); }
+function edytujNaDiscordzie(o){ var w = wiadomoscDc(o, null); delete w.username; delete w.content; return dc('PATCH','/messages/'+o.dcMsgId, w); }
+function usunZDiscorda(o){ return dc('DELETE','/messages/'+o.dcMsgId); }
 
 // --- Widoki ---
 function pokazOgl(){
   var el = $('oglList');
   if(!stan.ogl.length){ el.innerHTML = '<p class="hint">Brak ogłoszeń.</p>'; return; }
   el.innerHTML = stan.ogl.map(function(o,i){
-    return '<div class="item"><div class="body"><div class="d">'+esc(dataPL(o.data))+(o.nowe?'<span class="new">NOWE</span>':'')+'</div><h4>'+esc(o.tytul)+'</h4><p>'+esc(o.tresc)+'</p></div>'
-      +'<div class="acts"><button class="btn small grey" data-nowe="'+i+'">'+(o.nowe?'zdejmij NOWE':'daj NOWE')+'</button><button class="btn small red" data-usun="'+i+'">usuń</button></div></div>';
+    var t = typ(o);
+    return '<div class="item" style="--typ:'+t.kolor+'"><div class="body"><div class="d">'+t.ikona+' '+t.nazwa+' · '+esc(dataPL(o.data))
+      +(o.nowe?'<span class="new">NOWE</span>':'')+(o.przypiete?'<span class="badge pin">📌 PRZYPIĘTE</span>':'')
+      +(o.dcMsgId?'<span class="badge dc">NA DC</span>':'<span class="badge nodc">NIE NA DC</span>')
+      +(o.kiedy?'<span class="badge ev">🗓️ '+esc(new Date(o.kiedy).toLocaleString('pl-PL',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))+'</span>':'')
+      +'</div><h4>'+esc(o.tytul)+'</h4><p>'+esc(o.tresc)+'</p></div>'
+      +'<div class="acts"><button class="btn small grey" data-a="edytuj" data-i="'+i+'">✏️ edytuj</button>'
+      +'<button class="btn small grey" data-a="pin" data-i="'+i+'">'+(o.przypiete?'odepnij':'📌 przypnij')+'</button>'
+      +'<button class="btn small grey" data-a="nowe" data-i="'+i+'">'+(o.nowe?'bez NOWE':'daj NOWE')+'</button>'
+      +(o.dcMsgId?'<button class="btn small grey" data-a="dcsync" data-i="'+i+'">↻ odśwież na dc</button>':'<button class="btn small grey" data-a="dcsend" data-i="'+i+'">➜ wyślij na dc</button>')
+      +'<button class="btn small red" data-a="usun" data-i="'+i+'" style="grid-column:1/-1">🗑 usuń</button></div></div>';
   }).join('');
 }
 function wierszEkipy(c){
@@ -283,7 +372,7 @@ function polacz(){
   if(!u.token) return msg('connectMsg','err','Wklej token GitHuba.');
   $('connect').disabled = true; msg('connectMsg','info','Łączę...');
   Promise.all([pobierz('data/ogloszenia.json'), pobierz('data/ekipa.json')]).then(function(w){
-    stan.ogl = w[0].dane; stan.oglSha = w[0].sha; stan.ekipa = w[1].dane; stan.ekipaSha = w[1].sha;
+    stan.ogl = w[0].dane.map(function(o){ if(!o.id) o.id = noweId(); if(!o.typ) o.typ = 'info'; return o; }); stan.oglSha = w[0].sha; stan.ekipa = w[1].dane; stan.ekipaSha = w[1].sha;
     zapiszUstawienia(); pokazOgl(); pokazEkipe();
     $('panel').classList.remove('locked');
     $('status').className='status on'; $('status').textContent='połączono';
@@ -301,39 +390,103 @@ $('forget').onclick = function(){
   $('panel').classList.add('locked'); $('status').className='status off'; $('status').textContent='nie połączono';
   msg('connectMsg','info','Klucze usunięte z tej przeglądarki.');
 };
-$('oData').value = dzis();
+
+// --- Edytor ogłoszeń ---
+var edytowane = null; // id edytowanego ogłoszenia albo null
+function noweId(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+function doLokalnego(iso){ if(!iso) return ''; var d=new Date(iso); if(isNaN(d)) return ''; d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,16); }
+function zFormularza(){
+  var o = { id: edytowane || noweId(), typ: $('oTyp').value, data: $('oData').value || dzis(), tytul: $('oTytul').value.trim(), tresc: $('oTresc').value.trim(),
+            nowe: $('oNowe').checked, przypiete: $('oPin').checked };
+  if($('oKiedy').value){ var k = new Date($('oKiedy').value); if(!isNaN(k)) o.kiedy = k.toISOString(); }
+  var ob = $('oObraz').value.trim(); if(/^https:\/\/\S+$/.test(ob)) o.obraz = ob;
+  return o;
+}
+function md(t){ return esc(t).replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>').replace(/__([^_\n]+)__/g,'<u>$1</u>').replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<i>$2</i>').replace(/\n/g,'<br>'); }
+function podglad(){
+  var o = zFormularza(), t = typ(o), ping = $('oPing').value;
+  var ev = o.kiedy ? new Date(o.kiedy).toLocaleString('pl-PL',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) : '';
+  $('pvStrona').style.setProperty('--typ', t.kolor);
+  $('pvStrona').innerHTML = '<div class="meta"><span class="typ'+(t.jasny?' jasny':'')+'" style="--typ:'+t.kolor+'">'+t.ikona+' '+t.nazwa+'</span>'+(o.przypiete?'<b>📌 PRZYPIĘTE</b>':'')+(o.nowe?'<span class="new">NOWE</span>':'')+'<span>'+dataPL(o.data)+'</span></div>'
+    +'<h4>'+(esc(o.tytul)||'<i style="opacity:.4">Tytuł</i>')+'</h4><div class="tresc">'+(md(o.tresc)||'<i style="opacity:.4">Treść...</i>')+'</div>'
+    +(ev?'<div class="ev">🗓️ '+esc(ev)+' · <b>ODLICZANIE</b></div>':'')+(o.obraz?'<img src="'+esc(o.obraz)+'" alt="" onerror="this.remove()">':'');
+  var dcOn = $('oDc').checked;
+  $('pvDc').style.setProperty('--typ', t.kolor);
+  $('pvDc').style.opacity = dcOn ? 1 : .35;
+  $('pvDc').innerHTML = '<div class="kto"><div class="av">A</div><span class="nick">APEX Bandits</span><span class="bot">APP</span></div>'
+    +(ping?'<div><span class="men">@'+ping+'</span></div>':'')
+    +'<div class="emb"><div class="au">'+t.ikona+' '+t.nazwa+' · [APEX] Apex Bandits</div><div class="ti">'+(esc(o.tytul)||'Tytuł')+'</div><div class="de">'+(md(o.tresc)||'Treść...')+'</div>'
+    +(ev?'<div class="fi"><b>🗓️ Kiedy</b><span class="ts">'+esc(ev)+'</span><br>⏱️ <span class="ts">za X dni</span> <span style="opacity:.6">(każdy widzi swój czas)</span></div>':'')
+    +(o.obraz?'<img src="'+esc(o.obraz)+'" alt="" onerror="this.remove()">':'')
+    +'<div class="fo">'+(o.przypiete?'📌 przypięte · ':'')+'apex-bandits · ogłoszenie z '+dataPL(o.data)+'</div></div>';
+}
+['oTyp','oData','oKiedy','oTytul','oTresc','oObraz','oNowe','oPin','oDc','oPing'].forEach(function(id){ $(id).addEventListener('input', podglad); $(id).addEventListener('change', podglad); });
+$('oTyp').addEventListener('change', function(){ if($('oTyp').value==='event' && !$('oKiedy').value) $('oKiedy').focus(); });
+function wyczyscFormularz(){
+  edytowane = null; $('edTytul').textContent = 'NOWE OGŁOSZENIE'; $('publish').textContent = 'OPUBLIKUJ'; $('anuluj').style.display = 'none';
+  $('oTyp').value = 'info'; $('oData').value = dzis(); $('oKiedy').value = ''; $('oTytul').value = ''; $('oTresc').value = ''; $('oObraz').value = '';
+  $('oNowe').checked = true; $('oPin').checked = false; $('oDc').checked = true; $('oDcTxt').textContent = 'wyślij też na Discorda'; $('oPing').value = '';
+  podglad();
+}
+function edytuj(i){
+  var o = stan.ogl[i]; edytowane = o.id;
+  $('edTytul').innerHTML = 'EDYCJA OGŁOSZENIA <span class="tryb">'+esc(o.tytul)+'</span>'; $('publish').textContent = 'ZAPISZ ZMIANY'; $('anuluj').style.display = '';
+  $('oTyp').value = TYPY[o.typ] ? o.typ : 'info'; $('oData').value = o.data || dzis(); $('oKiedy').value = doLokalnego(o.kiedy);
+  $('oTytul').value = o.tytul; $('oTresc').value = o.tresc; $('oObraz').value = o.obraz || '';
+  $('oNowe').checked = !!o.nowe; $('oPin').checked = !!o.przypiete; $('oPing').value = '';
+  $('oDc').checked = true; $('oDcTxt').textContent = o.dcMsgId ? 'zaktualizuj też na Discordzie' : 'wyślij teraz na Discorda';
+  podglad(); $('edytor').scrollIntoView({ behavior:'smooth' });
+}
+$('anuluj').onclick = wyczyscFormularz;
 
 $('publish').onclick = function(){
-  var o = { data: $('oData').value || dzis(), tytul: $('oTytul').value.trim(), tresc: $('oTresc').value.trim(), nowe: $('oNowe').checked };
+  var o = zFormularza();
   if(!o.tytul || !o.tresc) return msg('publishMsg','err','Wpisz tytuł i treść.');
-  var naDc = $('oDc').checked, everyone = $('oEveryone').checked;
-  if(naDc && !ustawienia().webhook) return msg('publishMsg','err','Zaznaczyłeś Discorda, ale nie ma webhooka w kluczach (albo odznacz „wyślij też na Discorda”).');
-  var btn = $('publish'); btn.disabled = true; msg('publishMsg','info','Publikuję...');
-  var poprzednie = stan.ogl.slice();
-  stan.ogl.unshift(o);
-  zapiszOgl('Ogłoszenie: '+o.tytul).then(function(){
-    var wynik = 'Ogłoszenie zapisane. Na stronie pojawi się za ok. 1 minutę.';
-    if(!naDc) return msg('publishMsg','ok', wynik);
-    return wyslijNaDiscorda(o, everyone).then(function(){ msg('publishMsg','ok', wynik+' Na Discorda poszło.'); })
-      .catch(function(e){ msg('publishMsg','err', wynik+' ALE Discord: '+e.message); });
-  }).then(function(){
-    if($('publishMsg').classList.contains('ok')){ $('oTytul').value=''; $('oTresc').value=''; $('oEveryone').checked=false; }
-  }).catch(function(e){ stan.ogl = poprzednie; pokazOgl(); msg('publishMsg','err', e.message); })
+  if($('oObraz').value.trim() && !o.obraz) return msg('publishMsg','err','Link do obrazka musi zaczynać się od https://');
+  var naDc = $('oDc').checked, ping = $('oPing').value;
+  if(naDc){ try { webhookBaza(); } catch(e){ return msg('publishMsg','err', e.message+' (albo odznacz Discorda)'); } }
+  var btn = $('publish'); btn.disabled = true; msg('publishMsg','info', edytowane ? 'Zapisuję zmiany...' : 'Publikuję...');
+  var kopia = JSON.parse(JSON.stringify(stan.ogl)), i = stan.ogl.findIndex(function(x){ return x.id === o.id; });
+  var stare = i >= 0 ? stan.ogl[i] : null;
+  if(stare && stare.dcMsgId) o.dcMsgId = stare.dcMsgId;
+  // najpierw Discord (żeby zapisać id wiadomości), potem strona
+  var krokDc = !naDc ? Promise.resolve('') :
+    (o.dcMsgId ? edytujNaDiscordzie(o).then(function(){ return ' Na Discordzie zaktualizowane.'; })
+                   .catch(function(e){ if(e.brak){ delete o.dcMsgId; return wyslijNaDiscorda(o, ping).then(function(){ return ' Stara wiadomość zniknęła z dc, więc wysłałem nową.'; }); } throw e; })
+               : wyslijNaDiscorda(o, ping).then(function(){ return ' Na Discorda poszło.'; }));
+  var bladDc = '';
+  krokDc.catch(function(e){ bladDc = ' ALE Discord: '+e.message; return ''; }).then(function(infoDc){
+    if(stare) stan.ogl[i] = o; else stan.ogl.unshift(o);
+    return zapiszOgl((stare?'Edycja ogłoszenia: ':'Ogłoszenie: ')+o.tytul).then(function(){
+      msg('publishMsg', bladDc ? 'err' : 'ok', (stare?'Zmiany zapisane.':'Ogłoszenie zapisane.')+' Na stronie za ok. 1 minutę.'+infoDc+bladDc);
+      if(!bladDc) wyczyscFormularz();
+    });
+  }).catch(function(e){ stan.ogl = kopia; pokazOgl(); msg('publishMsg','err', e.message); })
     .finally(function(){ btn.disabled = false; });
 };
 
 $('oglList').onclick = function(ev){
-  var t = ev.target, i;
-  if(t.dataset.usun !== undefined){
-    i = +t.dataset.usun;
-    if(!confirm('Usunąć ogłoszenie „'+stan.ogl[i].tytul+'” ze strony?')) return;
-    var kopia = stan.ogl.slice(); var usuniete = stan.ogl.splice(i,1)[0];
-    zapiszOgl('Usunięto ogłoszenie: '+usuniete.tytul).then(function(){ msg('oglMsg','ok','Usunięte.'); })
-      .catch(function(e){ stan.ogl = kopia; pokazOgl(); msg('oglMsg','err', e.message); });
-  } else if(t.dataset.nowe !== undefined){
-    i = +t.dataset.nowe; stan.ogl[i].nowe = !stan.ogl[i].nowe;
-    zapiszOgl('Zmiana oznaczenia NOWE').then(function(){ msg('oglMsg','ok','Zapisane.'); })
-      .catch(function(e){ stan.ogl[i].nowe = !stan.ogl[i].nowe; pokazOgl(); msg('oglMsg','err', e.message); });
+  var b = ev.target.closest('button'); if(!b) return;
+  var i = +b.dataset.i, o = stan.ogl[i], a = b.dataset.a; if(!o) return;
+  var kopia = JSON.parse(JSON.stringify(stan.ogl));
+  function zapiszI(opis, ok){ return zapiszOgl(opis).then(function(){ msg('oglMsg','ok', ok); }).catch(function(e){ stan.ogl = kopia; pokazOgl(); msg('oglMsg','err', e.message); }); }
+  if(a === 'edytuj') return edytuj(i);
+  if(a === 'pin'){ o.przypiete = !o.przypiete; return zapiszI('Przypięcie: '+o.tytul, o.przypiete ? 'Przypięte na górze strony.' : 'Odpięte.'); }
+  if(a === 'nowe'){ o.nowe = !o.nowe; return zapiszI('Zmiana oznaczenia NOWE', 'Zapisane.'); }
+  if(a === 'dcsend' || a === 'dcsync'){
+    b.disabled = true; msg('oglMsg','info','Wysyłam na Discorda...');
+    var p = a === 'dcsync' ? edytujNaDiscordzie(o).catch(function(e){ if(e.brak){ delete o.dcMsgId; return wyslijNaDiscorda(o, null); } throw e; }) : wyslijNaDiscorda(o, null);
+    return p.then(function(){ return zapiszI('Discord: '+o.tytul, a === 'dcsync' ? 'Na Discordzie odświeżone.' : 'Wysłane na Discorda.'); })
+      .catch(function(e){ stan.ogl = kopia; pokazOgl(); msg('oglMsg','err', e.message); }).finally(function(){ b.disabled = false; });
+  }
+  if(a === 'usun'){
+    if(!confirm('Usunąć ogłoszenie „'+o.tytul+'”'+(o.dcMsgId?' ze strony i z Discorda':' ze strony')+'?')) return;
+    msg('oglMsg','info','Usuwam...');
+    var zDc = o.dcMsgId ? usunZDiscorda(o).then(function(){ return ' Z Discorda też.'; }).catch(function(e){ return e.brak ? ' (na Discordzie już go nie było)' : ' ALE nie udało się usunąć z Discorda: '+e.message; }) : Promise.resolve('');
+    return zDc.then(function(info){
+      stan.ogl.splice(i,1); if(edytowane === o.id) wyczyscFormularz();
+      return zapiszI('Usunięto ogłoszenie: '+o.tytul, 'Usunięte ze strony.'+info);
+    });
   }
 };
 
@@ -354,6 +507,7 @@ $('saveCrew').onclick = function(){
   }).catch(function(e){ msg('crewMsg','err', e.message); }).finally(function(){ btn.disabled = false; });
 };
 
+wyczyscFormularz();
 if(wczytajUstawienia()) polacz();
 </script>
 </body>

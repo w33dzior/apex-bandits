@@ -87,6 +87,32 @@
   .note .date{font-size:12px;opacity:.7}
   .note h4{font-family:"Black Ops One",Impact,sans-serif;font-weight:400;font-size:22px;margin:6px 0}
   .note p{font-family:"Special Elite","Courier New",monospace;font-size:15px;line-height:1.5}
+  .note{border-top:6px solid var(--typ,var(--tape));padding-top:18px}
+  .note .meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:12px}
+  .note .typ{font-family:Rubik,sans-serif;font-weight:800;font-size:11px;letter-spacing:1px;color:#fff;background:var(--typ,var(--tape));padding:2px 7px}
+  .note .typ.jasny{color:#111}
+  .note .kiedy-dodano{opacity:.65;font-family:"Special Elite",monospace}
+  .note .new{margin-left:0}
+  .note.przypiete{outline:3px dashed rgba(255,196,0,.9);outline-offset:4px}
+  .note.przypiete .pin{background:var(--tape);width:20px;height:20px;top:-10px}
+  .note .przyp{font-family:Rubik,sans-serif;font-weight:800;font-size:11px;color:#8a6500}
+  .note .tresc{font-family:"Special Elite","Courier New",monospace;font-size:15px;line-height:1.55;word-break:break-word}
+  .note .tresc a{color:#1f4fb3}
+  .note .obraz{display:block;width:100%;max-height:220px;object-fit:cover;margin-top:12px;border:4px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.3);rotate:-1deg}
+  .event{margin-top:12px;background:#111;color:#fff;padding:10px 12px;display:flex;align-items:center;gap:12px;font-family:Rubik,sans-serif}
+  .event .ik{font-size:22px}
+  .event .gdy{font-size:13px;opacity:.85}
+  .event .odl{font-family:"Black Ops One",Impact,sans-serif;font-size:20px;color:var(--tape);letter-spacing:1px}
+  .event.trwa .odl{color:#3ecf6e}
+  .event.po .odl{color:#999}
+  .filtry{display:flex;flex-wrap:wrap;gap:8px;margin:-14px 0 26px}
+  .filtry button{font-family:"Special Elite",monospace;font-size:14px;background:transparent;color:var(--dim);border:2px solid #2a3a55;padding:6px 12px;cursor:pointer;transition:all .2s}
+  .filtry button:hover{color:var(--txt);border-color:var(--dim)}
+  .filtry button.akt{background:var(--tape);color:#111;border-color:var(--tape)}
+  .filtry button i{font-style:normal;opacity:.6;margin-left:4px}
+  .wiecej{text-align:center;margin-top:28px}
+  .wiecej button{font-family:"Black Ops One",Impact,sans-serif;font-size:16px;background:transparent;color:var(--tape);border:2px dashed var(--tape);padding:10px 20px;cursor:pointer}
+  .wiecej button:hover{background:rgba(255,196,0,.1)}
 
   /* crew dossiers */
   .crew{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:34px 26px;padding-top:12px}
@@ -254,7 +280,9 @@
 <div class="wrap">
   <section id="plan">
     <div class="head"><h2 class="stencil">OGŁOSZENIA</h2><span class="code type">co nowego w ekipie</span></div>
+    <div class="filtry" id="filtry"></div>
     <div class="board" id="board"><p class="type" style="color:var(--dim)">ładowanie ogłoszeń...</p></div>
+    <div class="wiecej" id="wiecej"></div>
   </section>
 
   <section id="ekipa">
@@ -331,13 +359,67 @@ function dataPL(iso){ var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||''); return m 
 function wczytaj(plik, domyslne){
   return fetch(plik+'?v='+Date.now(), {cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); }).catch(function(){ return domyslne; });
 }
-function pokazOgloszenia(lista){
-  var el=document.getElementById('board');
-  if(!lista.length){ el.innerHTML='<p class="type" style="color:var(--dim)">Na razie cisza. Szef jeszcze nic nie wrzucił.</p>'; return; }
-  el.innerHTML = lista.map(function(o){
-    return '<div class="note"><span class="pin"></span><div class="date type">'+dataPL(o.data)+(o.nowe?'<span class="new">NOWE</span>':'')+'</div><h4>'+esc(o.tytul)+'</h4><p>'+esc(o.tresc).replace(/\n/g,'<br>')+'</p></div>';
-  }).join('');
+// ----- OGŁOSZENIA -----
+var TYPY = {
+  info:       { nazwa:'INFO',       ikona:'📢', kolor:'#ffc400', jasny:true },
+  event:      { nazwa:'EVENT',      ikona:'🎯', kolor:'#2f7de1' },
+  wazne:      { nazwa:'WAŻNE',      ikona:'🚨', kolor:'#e0202f' },
+  rekrutacja: { nazwa:'REKRUTACJA', ikona:'🕵️', kolor:'#239a52' },
+  wyniki:     { nazwa:'WYNIKI',     ikona:'🏆', kolor:'#8a4fd6' }
+};
+var NA_START = 6, wszystkieOgl = [], filtr = 'wszystkie', pokazWszystkie = false;
+function md(t){ // mini-formatowanie: **pogrubienie**, *kursywa*, __podkreślenie__, linki
+  return esc(t)
+    .replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>').replace(/__([^_\n]+)__/g,'<u>$1</u>').replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<i>$2</i>')
+    .replace(/(https:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener nofollow">$1</a>').replace(/\n/g,'<br>');
 }
+function temu(iso){
+  var d = new Date(iso+'T12:00:00'); if(isNaN(d)) return '';
+  var dni = Math.round((new Date().setHours(12,0,0,0) - d) / 864e5);
+  return dni <= 0 ? 'dziś' : dni === 1 ? 'wczoraj' : dni < 7 ? dni+' dni temu' : dni < 14 ? 'tydzień temu' : dni < 31 ? Math.floor(dni/7)+' tyg. temu' : '';
+}
+function odliczanie(iso){
+  var t = new Date(iso) - new Date();
+  if(isNaN(t)) return { klasa:'', tekst:'' };
+  if(t <= 0) return t > -3*36e5 ? { klasa:'trwa', tekst:'TRWA!' } : { klasa:'po', tekst:'ODBYŁ SIĘ' };
+  var d = Math.floor(t/864e5), h = Math.floor(t%864e5/36e5), m = Math.floor(t%36e5/6e4);
+  return { klasa:'', tekst:'ZA '+(d? d+'D ' : '')+(d||h? h+'H ' : '')+m+'M' };
+}
+function kiedyPL(iso){ var d=new Date(iso); return isNaN(d)?'':d.toLocaleString('pl-PL',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); }
+function kartaOgl(o){
+  var t = TYPY[o.typ] || TYPY.info;
+  var swieze = o.nowe || (temu(o.data)==='dziś' || temu(o.data)==='wczoraj');
+  var obraz = /^https:\/\/[^\s"'<>]+$/.test(o.obraz||'') ? o.obraz : '';
+  var ev = o.kiedy ? odliczanie(o.kiedy) : null;
+  return '<div class="note'+(o.przypiete?' przypiete':'')+'" style="--typ:'+t.kolor+'"><span class="pin"></span>'
+    +'<div class="meta"><span class="typ'+(t.jasny?' jasny':'')+'">'+t.ikona+' '+t.nazwa+'</span>'
+    +(o.przypiete?'<span class="przyp">📌 PRZYPIĘTE</span>':'')
+    +(swieze?'<span class="new">NOWE</span>':'')
+    +'<span class="kiedy-dodano">'+dataPL(o.data)+(temu(o.data)?' · '+temu(o.data):'')+'</span></div>'
+    +'<h4>'+esc(o.tytul)+'</h4><div class="tresc">'+md(o.tresc)+'</div>'
+    +(ev?'<div class="event '+ev.klasa+'" data-kiedy="'+esc(o.kiedy)+'"><span class="ik">🗓️</span><div><div class="gdy">'+esc(kiedyPL(o.kiedy))+'</div><div class="odl">'+ev.tekst+'</div></div></div>':'')
+    +(obraz?'<img class="obraz" src="'+esc(obraz)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">':'')
+    +'</div>';
+}
+function pokazOgloszenia(lista){
+  if(lista) wszystkieOgl = lista.slice().sort(function(a,b){ return (b.przypiete?1:0)-(a.przypiete?1:0); });
+  var el = document.getElementById('board'), fl = document.getElementById('filtry'), wi = document.getElementById('wiecej');
+  // filtry tylko z typów, które są użyte
+  var uzyte = {}; wszystkieOgl.forEach(function(o){ var k = TYPY[o.typ] ? o.typ : 'info'; uzyte[k] = (uzyte[k]||0)+1; });
+  var klucze = Object.keys(uzyte);
+  fl.innerHTML = klucze.length > 1 ? ['wszystkie'].concat(klucze).map(function(k){
+    var n = k==='wszystkie' ? wszystkieOgl.length : uzyte[k];
+    return '<button type="button" data-f="'+k+'" class="'+(filtr===k?'akt':'')+'">'+(k==='wszystkie'?'wszystkie':TYPY[k].ikona+' '+TYPY[k].nazwa.toLowerCase())+'<i>'+n+'</i></button>';
+  }).join('') : '';
+  var widoczne = wszystkieOgl.filter(function(o){ return filtr==='wszystkie' || (TYPY[o.typ]?o.typ:'info')===filtr; });
+  if(!widoczne.length){ el.innerHTML='<p class="type" style="color:var(--dim)">Na razie cisza. Szef jeszcze nic nie wrzucił.</p>'; wi.innerHTML=''; return; }
+  var ile = pokazWszystkie ? widoczne.length : NA_START;
+  el.innerHTML = widoczne.slice(0, ile).map(kartaOgl).join('');
+  wi.innerHTML = widoczne.length > ile ? '<button type="button">POKAŻ STARSZE ('+(widoczne.length-ile)+')</button>' : '';
+}
+document.getElementById('filtry').addEventListener('click', function(e){ var b = e.target.closest('button'); if(!b) return; filtr = b.dataset.f; pokazWszystkie = false; pokazOgloszenia(); });
+document.getElementById('wiecej').addEventListener('click', function(e){ if(e.target.closest('button')){ pokazWszystkie = true; pokazOgloszenia(); } });
+setInterval(function(){ document.querySelectorAll('.event[data-kiedy]').forEach(function(e){ var o = odliczanie(e.dataset.kiedy); e.className = 'event '+o.klasa; e.querySelector('.odl').textContent = o.tekst; }); }, 20000);
 var DC_IKONA='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.4 18.4 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18.1A19.9 19.9 0 0 0 6.2 21l1.3-2.1c-.7-.3-1.4-.6-2-1l.5-.4a14.2 14.2 0 0 0 12 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.8 19.8 0 0 0 6-3c.5-5.2-.8-9.7-3.5-13.6ZM8.3 15.3c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm7.4 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg>';
 var STATUSY={online:'na dc: online',idle:'na dc: zaraz wraca',dnd:'na dc: nie przeszkadzać',offline:'na dc: offline'};
 function maska(kolor){ return '<svg viewBox="0 0 60 60"><circle cx="30" cy="22" r="13" fill="#555"/><rect x="10" y="40" width="40" height="22" rx="10" fill="#555"/><rect x="14" y="17" width="32" height="8" rx="4" fill="'+kolor+'"/></svg>'; }
