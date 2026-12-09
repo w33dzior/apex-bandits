@@ -447,9 +447,9 @@ function pokazEkipe(lista){
   el.querySelectorAll('.pic img').forEach(function(im){ im.onerror=function(){ var c=lista[+im.closest('.file').dataset.i]; im.parentNode.innerHTML=maska(KOLORY[c.kolor]||KOLORY.szary); }; });
   // Profil z Discorda: bot [APEX] (GitHub Actions) zapisuje avatar, nick i status do data/discord.json
   var zrodla = ['https://raw.githubusercontent.com/w33dzior/apex-bandits/main/data/discord.json?t='+Date.now(), 'data/discord.json?t='+Date.now()];
-  (function pobierz(k){
-    if(k >= zrodla.length) return;
-    fetch(zrodla[k], {cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(j){
+  Promise.all(zrodla.map(function(u){ return fetch(u, {cache:'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }); })).then(function(w){
+    var j = w.filter(Boolean).sort(function(x,y){ return String(y.zaktualizowano||'').localeCompare(String(x.zaktualizowano||'')); })[0];
+    if(!j) return;
       var dc = (j && j.czlonkowie) || {};
       lista.forEach(function(c,i){
         var u = dc[String(c.dcId||'').replace(/\D/g,'')], karta = el.querySelector('.file[data-i="'+i+'"]');
@@ -463,8 +463,7 @@ function pokazEkipe(lista){
         karta.querySelector('.dot').className = 'dot on '+st;
         var s = karta.querySelector('.st'); s.innerHTML = '<span class="stan '+st+'"><i></i>'+STATUSY[st]+'</span>' + (u.aktywnosc && st!=='offline' ? '<span class="gra">▸ '+esc(u.aktywnosc)+'</span>' : ''); s.style.display = '';
       });
-    }).catch(function(){ pobierz(k+1); });
-  })(0);
+  });
 }
 wczytaj('data/ogloszenia.json', DOMYSLNE_OGL).then(pokazOgloszenia);
 wczytaj('data/ekipa.json', DOMYSLNA_EKIPA).then(pokazEkipe);
