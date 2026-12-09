@@ -1,1 +1,12 @@
-[]
+[
+  {
+    "id": "mxgm6ouabmjz",
+    "typ": "info",
+    "data": "2026-12-09",
+    "tytul": "test",
+    "tresc": "test",
+    "nowe": true,
+    "przypiete": false,
+    "dcMsgId": "1580328827714937024"
+  }
+]
