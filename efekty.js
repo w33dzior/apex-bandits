@@ -7,10 +7,11 @@
    5. Kliknij taśmę policyjną               → taśma się zrywa
    6. Kłódka w stopce, kod: rok w stopce    → sejf
    7. Otwórz konsolę przeglądarki (F12)     → wiadomość dla ciekawskich
+   8-10: zobacz efekty2.js
 */
 (function(){
   var spokojnie = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var WSZYSTKIE = 7, KLUCZ = 'apex_jajka';
+  var WSZYSTKIE = 10, KLUCZ = 'apex_jajka';
 
   // ---------- licznik znalezionych easter eggów ----------
   function znalezione(){ try { return JSON.parse(localStorage.getItem(KLUCZ) || '[]'); } catch(e){ return []; } }
@@ -190,6 +191,8 @@
       }
     };
   }
+
+  window.APEX = { jajko: jajko, deszczKasy: deszczKasy };
 
   // ---------- konsola dla ciekawskich ----------
   try {
