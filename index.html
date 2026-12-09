@@ -89,16 +89,31 @@
   .note p{font-family:"Special Elite","Courier New",monospace;font-size:15px;line-height:1.5}
 
   /* crew dossiers */
-  .crew{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px}
-  .file{background:#d9c8a2;color:var(--ink);position:relative;padding:34px 18px 18px;border-radius:0 6px 6px 6px}
+  .crew{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:34px 26px;padding-top:12px}
+  .file{background:#d9c8a2;background-image:repeating-linear-gradient(transparent 0 27px,rgba(60,40,10,.12) 27px 28px);color:var(--ink);position:relative;padding:22px 18px 20px;border-radius:0 6px 6px 6px;box-shadow:0 14px 30px rgba(0,0,0,.45);display:grid;grid-template-columns:104px 1fr;gap:16px;min-height:190px;transition:transform .2s}
+  .file:hover{transform:translateY(-4px) rotate(-.4deg)}
   .file::before{content:attr(data-tab);position:absolute;top:-22px;left:0;background:#d9c8a2;padding:3px 14px;font-family:"Special Elite",monospace;font-size:12px;border-radius:6px 6px 0 0}
-  .file .photo{width:84px;height:100px;background:#2a2a2a;border:3px solid #fff;box-shadow:0 3px 6px rgba(0,0,0,.4);display:grid;place-items:center;transform:rotate(-3deg);float:right;margin:-14px -4px 8px 10px}
-  .file .photo svg{width:56px}
-  .file h4{font-family:"Black Ops One",Impact,sans-serif;font-weight:400;font-size:20px;word-break:break-all}
-  .file dl{font-family:"Special Elite",monospace;font-size:13px;margin-top:10px;clear:both}
-  .file dt{opacity:.6;font-size:11px;text-transform:uppercase}
-  .file dd{margin-bottom:6px}
-  .file .stamp{font-size:14px;padding:2px 8px;border-width:3px;right:12px;bottom:14px;transform:rotate(-12deg)}
+  .file::after{content:"POUFNE";position:absolute;right:14px;top:10px;font-family:"Black Ops One",Impact,sans-serif;font-size:11px;letter-spacing:3px;color:rgba(29,26,22,.35)}
+  .polaroid{background:#fff;padding:6px 6px 22px;box-shadow:0 4px 10px rgba(0,0,0,.35);transform:rotate(-4deg);position:relative;align-self:start;margin-top:4px}
+  .polaroid .pic{width:92px;height:92px;background:#2a2a2a;display:grid;place-items:center;overflow:hidden}
+  .polaroid .pic img{width:100%;height:100%;object-fit:cover;display:block;filter:contrast(1.05) saturate(.9)}
+  .polaroid .pic svg{width:64px}
+  .polaroid .cap{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-family:"Special Elite",monospace;font-size:10px;color:#555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+  .clip{position:absolute;top:-16px;left:30px;width:16px;height:40px;border:3px solid #9aa3ad;border-radius:8px;transform:rotate(8deg);z-index:2}
+  .dot{position:absolute;right:-6px;top:84px;width:18px;height:18px;border-radius:50%;border:3px solid #fff;background:#747f8d;display:none}
+  .dot.on{display:block}
+  .dot.online{background:#3ba55d}.dot.idle{background:#faa81a}.dot.dnd{background:#ed4245}
+  .info{min-width:0}
+  .info .lbl{font-family:"Special Elite",monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;opacity:.6}
+  .info h4{font-family:"Black Ops One",Impact,sans-serif;font-weight:400;font-size:22px;line-height:1.1;word-break:break-word;margin-bottom:10px}
+  .info .row{font-family:"Special Elite",monospace;font-size:14px;margin-bottom:8px;word-break:break-word}
+  .dc-tag{display:inline-flex;align-items:center;gap:6px;background:#5865f2;color:#fff;font-family:Rubik,sans-serif;font-size:13px;font-weight:600;padding:3px 9px;border-radius:4px;max-width:100%}
+  .dc-tag svg{width:14px;height:14px;flex-shrink:0}
+  .dc-tag span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .st{font-size:12px}
+  .file .stamp{font-size:15px;padding:2px 8px;border-width:3px;right:14px;bottom:12px;transform:rotate(-8deg)}
+  .file.has-stamp{padding-bottom:50px}
+  @media(max-width:360px){.file{grid-template-columns:1fr}.polaroid{justify-self:start}}
 
   /* rules = briefing */
   .brief{background:var(--paper);color:var(--ink);padding:34px 34px 30px;position:relative;box-shadow:0 20px 40px rgba(0,0,0,.5);max-width:760px}
@@ -256,14 +271,42 @@ function pokazOgloszenia(lista){
     return '<div class="note"><span class="pin"></span><div class="date type">'+dataPL(o.data)+(o.nowe?'<span class="new">NOWE</span>':'')+'</div><h4>'+esc(o.tytul)+'</h4><p>'+esc(o.tresc).replace(/\n/g,'<br>')+'</p></div>';
   }).join('');
 }
+var DC_IKONA='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.4 18.4 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18.1A19.9 19.9 0 0 0 6.2 21l1.3-2.1c-.7-.3-1.4-.6-2-1l.5-.4a14.2 14.2 0 0 0 12 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.8 19.8 0 0 0 6-3c.5-5.2-.8-9.7-3.5-13.6ZM8.3 15.3c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm7.4 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg>';
+var STATUSY={online:'na dc: online',idle:'na dc: zaraz wraca',dnd:'na dc: nie przeszkadzać',offline:'na dc: offline'};
+function maska(kolor){ return '<svg viewBox="0 0 60 60"><circle cx="30" cy="22" r="13" fill="#555"/><rect x="10" y="40" width="40" height="22" rx="10" fill="#555"/><rect x="14" y="17" width="32" height="8" rx="4" fill="'+kolor+'"/></svg>'; }
+function bezpiecznyLink(u){ return /^https:\/\/[^\s"'<>]+$/.test(u||'') ? u : ''; }
 function pokazEkipe(lista){
-  document.getElementById('crew').innerHTML = lista.map(function(c,i){
-    var kolor = KOLORY[c.kolor] || KOLORY.szary;
-    return '<div class="file" data-tab="TECZKA '+String(i+1).padStart(3,'0')+'">'
-      +'<div class="photo"><svg viewBox="0 0 60 60"><circle cx="30" cy="22" r="13" fill="#555"/><rect x="10" y="40" width="40" height="22" rx="10" fill="#555"/><rect x="14" y="17" width="32" height="8" rx="4" fill="'+kolor+'"/></svg></div>'
-      +'<h4>'+esc(c.nick)+'</h4><dl><dt>funkcja</dt><dd>'+esc(c.funkcja)+'</dd></dl>'
+  var el=document.getElementById('crew');
+  el.innerHTML = lista.map(function(c,i){
+    var kolor = KOLORY[c.kolor] || KOLORY.szary, img = bezpiecznyLink(c.avatar);
+    var dcNick = (c.dcNick||'').replace(/^@/,'');
+    return '<div class="file'+(c.pieczatka?' has-stamp':'')+'" data-tab="TECZKA '+String(i+1).padStart(3,'0')+'" data-i="'+i+'">'
+      +'<div class="polaroid"><span class="clip"></span><div class="pic">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':maska(kolor))+'</div>'
+      +'<div class="cap">'+esc(c.nick)+'</div><span class="dot"></span></div>'
+      +'<div class="info"><div class="lbl">pseudonim</div><h4>'+esc(c.nick)+'</h4>'
+      +'<div class="lbl">funkcja</div><div class="row">'+esc(c.funkcja)+'</div>'
+      +'<div class="dcbox"'+(dcNick?'':' style="display:none"')+'><div class="lbl">discord</div><div class="row"><span class="dc-tag">'+DC_IKONA+'<span class="dcn">@'+esc(dcNick)+'</span></span></div></div>'
+      +'<div class="row st" style="display:none"></div></div>'
       +(c.pieczatka?'<div class="stamp">'+esc(c.pieczatka)+'</div>':'')+'</div>';
   }).join('');
+  // Zdjęcia: jak zdjęcie się nie wczyta, wraca maska
+  el.querySelectorAll('.pic img').forEach(function(im){ im.onerror=function(){ var c=lista[+im.closest('.file').dataset.i]; im.parentNode.innerHTML=maska(KOLORY[c.kolor]||KOLORY.szary); }; });
+  // Profil z Discorda (Lanyard): avatar, nick i status na żywo
+  lista.forEach(function(c,i){
+    var id=String(c.dcId||'').trim(); if(!/^\d{15,22}$/.test(id)) return;
+    fetch('https://api.lanyard.rest/v1/users/'+id).then(function(r){ return r.json(); }).then(function(j){
+      if(!j||!j.success) return;
+      var u=j.data.discord_user, karta=el.querySelector('.file[data-i="'+i+'"]'); if(!karta) return;
+      var url = u.avatar ? 'https://cdn.discordapp.com/avatars/'+u.id+'/'+u.avatar+(u.avatar.indexOf('a_')===0?'.gif':'.png')+'?size=128'
+                         : 'https://cdn.discordapp.com/embed/avatars/'+Number((BigInt(u.id)>>22n)%6n)+'.png';
+      karta.querySelector('.pic').innerHTML='<img src="'+esc(url)+'" alt="">';
+      karta.querySelector('.dcn').textContent='@'+u.username;
+      karta.querySelector('.dcbox').style.display='';
+      var st=j.data.discord_status||'offline', dot=karta.querySelector('.dot');
+      dot.className='dot on '+st;
+      var s=karta.querySelector('.st'); s.textContent=STATUSY[st]||''; s.style.display='';
+    }).catch(function(){});
+  });
 }
 wczytaj('data/ogloszenia.json', DOMYSLNE_OGL).then(pokazOgloszenia);
 wczytaj('data/ekipa.json', DOMYSLNA_EKIPA).then(pokazEkipe);

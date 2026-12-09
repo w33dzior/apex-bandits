@@ -49,10 +49,15 @@
   .item p{font-family:"Special Elite",monospace;font-size:14px;white-space:pre-wrap;word-break:break-word}
   .item .acts{display:flex;flex-direction:column;gap:6px}
   .new{background:var(--red);color:#fff;font-size:11px;font-weight:800;padding:1px 6px;margin-left:6px}
-  table{width:100%;border-collapse:collapse;margin-top:6px}
-  td{padding:4px}
-  td input,td select{padding:8px}
-  th{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;text-align:left;padding:4px}
+  .member{background:#0b1526;border:1px solid var(--line);border-left:4px solid var(--tape);padding:12px 14px;margin-top:12px;position:relative}
+  .member .g{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .member .g2{display:grid;grid-template-columns:1fr 1fr 2fr;gap:10px;margin-top:4px}
+  .member label{margin:6px 0 4px;font-size:10px}
+  .member input,.member select{padding:8px;background:var(--night)}
+  .member .tools{display:flex;gap:6px;justify-content:flex-end;margin-top:10px;align-items:center}
+  .member .tools .num{margin-right:auto;font-size:12px;color:var(--dim)}
+  .member .g2 label{color:#8e9aff}
+  @media(max-width:700px){.member .g,.member .g2{grid-template-columns:1fr 1fr}}
   .status{display:inline-block;font-size:13px;padding:3px 10px;margin-left:10px}
   .status.on{background:rgba(62,207,110,.15);color:var(--green)}
   .status.off{background:rgba(224,32,47,.15);color:#ff7a85}
@@ -139,11 +144,16 @@
     <!-- EKIPA -->
     <div class="box">
       <h2 class="stencil">EKIPA</h2>
-      <p class="hint">Zmieniaj nicki, funkcje i kolejność. Kolor to kolor maski w teczce, pieczątka to czerwony napis (np. BOSS). Na koniec kliknij ZAPISZ EKIPĘ.</p>
-      <table>
-        <thead><tr><th>Nick</th><th>Funkcja</th><th>Maska</th><th>Pieczątka</th><th></th></tr></thead>
-        <tbody id="crewRows"></tbody>
-      </table>
+      <p class="hint">Zmieniaj nicki, funkcje i kolejność. Maska pokazuje się, gdy nie ma zdjęcia z Discorda. Pieczątka to czerwony napis (np. BOSS). Na koniec kliknij ZAPISZ EKIPĘ.</p>
+      <details>
+        <summary>Jak dodać profilowe i nick z Discorda?</summary>
+        <ol>
+          <li><b>ID Discorda:</b> na Discordzie Ustawienia → Zaawansowane → włącz <b>Tryb dewelopera</b>. Potem prawy klik na osobę → <b>Kopiuj ID użytkownika</b> i wklej w pole „ID Discorda”.</li>
+          <li><b>Automatyczne profilowe, nick i status online:</b> ta osoba musi raz wejść na serwer <a href="https://discord.gg/lanyard" target="_blank" rel="noopener" style="color:var(--tape)">discord.gg/lanyard</a> (darmowy serwis, który udostępnia profil stronom). Może tam po prostu siedzieć wyciszona. Wtedy zdjęcie i nick same się aktualizują.</li>
+          <li><b>Bez Lanyarda:</b> wpisz ręcznie „Nick DC”, a w „Link do zdjęcia” wklej link do obrazka (np. na Discordzie kliknij czyjeś profilowe → Otwórz w przeglądarce → skopiuj adres). Taki link może przestać działać, gdy ktoś zmieni zdjęcie, wtedy wraca maska.</li>
+        </ol>
+      </details>
+      <div id="crewRows"></div>
       <button class="btn grey" id="addMember" type="button">+ DODAJ CZŁONKA</button>
       <button class="btn" id="saveCrew">ZAPISZ EKIPĘ</button>
       <div class="msg" id="crewMsg"></div>
@@ -236,23 +246,33 @@ function pokazOgl(){
   }).join('');
 }
 function wierszEkipy(c){
-  c = c || { nick:'', funkcja:'Członek', kolor:'szary', pieczatka:'' };
-  var tr = document.createElement('tr');
-  tr.innerHTML = '<td><input class="cNick" maxlength="40" placeholder="nick"></td>'
-    +'<td><input class="cFunkcja" maxlength="40" placeholder="np. Członek"></td>'
-    +'<td><select class="cKolor"><option value="zolty">żółta</option><option value="czerwony">czerwona</option><option value="szary">szara</option></select></td>'
-    +'<td><input class="cPieczatka" maxlength="12" placeholder="np. BOSS"></td>'
-    +'<td style="white-space:nowrap"><button class="btn small grey" data-gora type="button">↑</button> <button class="btn small grey" data-dol type="button">↓</button> <button class="btn small red" data-wyrzuc type="button">✕</button></td>';
-  tr.querySelector('.cNick').value = c.nick; tr.querySelector('.cFunkcja').value = c.funkcja;
-  tr.querySelector('.cKolor').value = KOLOR_OK(c.kolor); tr.querySelector('.cPieczatka').value = c.pieczatka || '';
-  return tr;
+  c = c || { nick:'', funkcja:'Członek', kolor:'szary', pieczatka:'', dcNick:'', dcId:'', avatar:'' };
+  var d = document.createElement('div'); d.className='member';
+  d.innerHTML = '<div class="g">'
+    +'<div><label>Nick w grze</label><input class="cNick" maxlength="40" placeholder="nick"></div>'
+    +'<div><label>Funkcja</label><input class="cFunkcja" maxlength="40" placeholder="np. Członek"></div>'
+    +'<div><label>Maska</label><select class="cKolor"><option value="zolty">żółta</option><option value="czerwony">czerwona</option><option value="szary">szara</option></select></div>'
+    +'<div><label>Pieczątka</label><input class="cPieczatka" maxlength="12" placeholder="np. BOSS"></div></div>'
+    +'<div class="g2">'
+    +'<div><label>Nick DC</label><input class="cDcNick" maxlength="40" placeholder="np. weed123"></div>'
+    +'<div><label>ID Discorda</label><input class="cDcId" maxlength="22" inputmode="numeric" placeholder="np. 123456789012345678"></div>'
+    +'<div><label>Link do zdjęcia (opcjonalnie)</label><input class="cAvatar" maxlength="400" placeholder="https://cdn.discordapp.com/..."></div></div>'
+    +'<div class="tools"><span class="num"></span><button class="btn small grey" data-gora type="button">↑</button><button class="btn small grey" data-dol type="button">↓</button><button class="btn small red" data-wyrzuc type="button">✕ wyrzuć</button></div>';
+  d.querySelector('.cNick').value = c.nick||''; d.querySelector('.cFunkcja').value = c.funkcja||'';
+  d.querySelector('.cKolor').value = KOLOR_OK(c.kolor); d.querySelector('.cPieczatka').value = c.pieczatka || '';
+  d.querySelector('.cDcNick').value = c.dcNick || ''; d.querySelector('.cDcId').value = c.dcId || ''; d.querySelector('.cAvatar').value = c.avatar || '';
+  return d;
 }
+function numeruj(){ $('crewRows').querySelectorAll('.member').forEach(function(m,i){ m.querySelector('.num').textContent='TECZKA '+String(i+1).padStart(3,'0'); }); }
 function KOLOR_OK(k){ return ['zolty','czerwony','szary'].indexOf(k) >= 0 ? k : 'szary'; }
-function pokazEkipe(){ var tb=$('crewRows'); tb.innerHTML=''; stan.ekipa.forEach(function(c){ tb.appendChild(wierszEkipy(c)); }); }
+function pokazEkipe(){ var tb=$('crewRows'); tb.innerHTML=''; stan.ekipa.forEach(function(c){ tb.appendChild(wierszEkipy(c)); }); numeruj(); }
 function zbierzEkipe(){
-  return Array.prototype.map.call($('crewRows').querySelectorAll('tr'), function(tr){
-    return { nick: tr.querySelector('.cNick').value.trim(), funkcja: tr.querySelector('.cFunkcja').value.trim(),
-             kolor: tr.querySelector('.cKolor').value, pieczatka: tr.querySelector('.cPieczatka').value.trim().toUpperCase() };
+  return Array.prototype.map.call($('crewRows').querySelectorAll('.member'), function(m){
+    var o = { nick: m.querySelector('.cNick').value.trim(), funkcja: m.querySelector('.cFunkcja').value.trim(),
+             kolor: m.querySelector('.cKolor').value, pieczatka: m.querySelector('.cPieczatka').value.trim().toUpperCase() };
+    var dn = m.querySelector('.cDcNick').value.trim().replace(/^@/,''), id = m.querySelector('.cDcId').value.replace(/\D/g,''), av = m.querySelector('.cAvatar').value.trim();
+    if(dn) o.dcNick = dn; if(id) o.dcId = id; if(/^https:\/\//.test(av)) o.avatar = av;
+    return o;
   }).filter(function(c){ return c.nick; });
 }
 
@@ -317,12 +337,13 @@ $('oglList').onclick = function(ev){
   }
 };
 
-$('addMember').onclick = function(){ var tr = wierszEkipy(); $('crewRows').appendChild(tr); tr.querySelector('.cNick').focus(); };
+$('addMember').onclick = function(){ var m = wierszEkipy(); $('crewRows').appendChild(m); numeruj(); m.querySelector('.cNick').focus(); };
 $('crewRows').onclick = function(ev){
-  var t = ev.target, tr = t.closest('tr'); if(!tr) return;
+  var t = ev.target, tr = t.closest('.member'); if(!tr || t.tagName!=='BUTTON') return;
   if(t.hasAttribute('data-wyrzuc')) tr.remove();
   else if(t.hasAttribute('data-gora') && tr.previousElementSibling) tr.parentNode.insertBefore(tr, tr.previousElementSibling);
   else if(t.hasAttribute('data-dol') && tr.nextElementSibling) tr.parentNode.insertBefore(tr.nextElementSibling, tr);
+  numeruj();
 };
 $('saveCrew').onclick = function(){
   var nowa = zbierzEkipe(), btn = $('saveCrew');
