@@ -114,6 +114,34 @@
   .wiecej button{font-family:"Black Ops One",Impact,sans-serif;font-size:16px;background:transparent;color:var(--tape);border:2px dashed var(--tape);padding:10px 20px;cursor:pointer}
   .wiecej button:hover{background:rgba(255,196,0,.1)}
 
+
+  /* monitoring – klipy */
+  .monitory{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:26px}
+  .cam{background:#20252c;border:1px solid #333b46;padding:10px 10px 12px;border-radius:6px;box-shadow:0 14px 30px rgba(0,0,0,.45)}
+  .ekran{position:relative;aspect-ratio:16/9;background:#070b08;overflow:hidden;border-radius:3px;cursor:pointer}
+  .ekran img{width:100%;height:100%;object-fit:cover;display:block;filter:grayscale(.55) contrast(1.1) brightness(.85);transition:filter .3s}
+  .ekran:hover img{filter:none}
+  .ekran .szum{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#1b241d,#050806)}
+  .ekran::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.28) 2px 3px)}
+  .ekran::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(rgba(0,0,0,.55),transparent 28%,transparent 72%,rgba(0,0,0,.6))}
+  .ekran.gra::after,.ekran.gra::before{display:none}
+  .ekran .os,.ekran .play{z-index:2}
+  .ekran iframe,.ekran video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+  .ekran .os{position:absolute;font-family:"Special Elite",monospace;font-size:12px;color:#e9f3e9;text-shadow:0 0 4px #000;z-index:1;letter-spacing:1px}
+  .ekran .rec{top:8px;left:10px;color:#ff4d57}
+  .ekran .rec::first-letter{animation:mrug 1.2s steps(1) infinite}
+  @keyframes mrug{50%{opacity:0}}
+  .ekran .cn{top:8px;right:10px}
+  .ekran .ts{bottom:8px;left:10px}
+  .ekran .gdzie{bottom:8px;right:10px;opacity:.75}
+  .ekran .play{position:absolute;left:50%;top:50%;translate:-50% -50%;width:62px;height:62px;border-radius:50%;background:rgba(255,196,0,.92);display:grid;place-items:center;z-index:1;box-shadow:0 4px 14px rgba(0,0,0,.5);transition:transform .2s}
+  .ekran:hover .play{transform:scale(1.08)}
+  .ekran .play svg{width:26px;margin-left:4px}
+  .cam .opis{padding:10px 4px 0;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+  .cam .opis b{font-family:"Black Ops One",Impact,sans-serif;font-weight:400;font-size:18px;color:var(--txt);word-break:break-word}
+  .cam .opis span{font-family:"Special Elite",monospace;font-size:13px;color:var(--dim);white-space:nowrap}
+  .pusto{border:2px dashed #2a3a55;padding:30px;text-align:center;font-family:"Special Elite",monospace;color:var(--dim)}
+
   /* crew dossiers */
   .crew{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:34px 26px;padding-top:12px}
   .file{background:#d9c8a2;background-image:repeating-linear-gradient(transparent 0 27px,rgba(60,40,10,.12) 27px 28px);color:var(--ink);position:relative;padding:22px 18px 20px;border-radius:0 6px 6px 6px;box-shadow:0 14px 30px rgba(0,0,0,.45);display:grid;grid-template-columns:104px 1fr;gap:16px;min-height:190px;transition:transform .2s}
@@ -261,6 +289,7 @@
     <ul>
       <li><a href="#plan">ogłoszenia</a></li>
       <li><a href="#ekipa">ekipa</a></li>
+      <li><a href="#klipy">klipy</a></li>
       <li><a href="#dolacz">dołącz</a></li>
     </ul>
   </nav>
@@ -312,6 +341,12 @@
     <div class="head"><h2 class="stencil">EKIPA</h2><span class="code type">teczki osobowe, poufne</span></div>
     <div class="stan-os" id="stanOs"></div>
     <div class="crew" id="crew"></div>
+  </section>
+
+  <section id="klipy">
+    <div class="head"><h2 class="stencil">MONITORING</h2><span class="code type">nagrania z naszych akcji</span></div>
+    <div class="monitory" id="monitory"></div>
+    <div class="wiecej" id="wiecejKlipow"></div>
   </section>
 
   <section id="dolacz" class="join">
@@ -504,6 +539,49 @@ document.getElementById('crew').addEventListener('click', function(ev){ var f = 
 document.getElementById('crew').addEventListener('keydown', function(ev){ var f = ev.target.closest('.file[data-i]'); if(f && (ev.key === 'Enter' || ev.key === ' ')){ ev.preventDefault(); otworzAkta(+f.dataset.i); } });
 wczytaj('data/ogloszenia.json', DOMYSLNE_OGL).then(pokazOgloszenia);
 wczytaj('data/ekipa.json', DOMYSLNA_EKIPA).then(pokazEkipe);
+
+// ----- KLIPY (MONITORING) -----
+function rozpoznajKlip(url){
+  url = String(url||'').trim(); if(!/^https:\/\//i.test(url)) return null;
+  var m;
+  if((m = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/.exec(url)))
+    return { url:url, gdzie:'YouTube', miniatura:'https://i.ytimg.com/vi/'+m[1]+'/hqdefault.jpg', embed:'https://www.youtube-nocookie.com/embed/'+m[1]+'?autoplay=1&rel=0' };
+  if((m = /streamable\.com\/(?:e\/)?([a-z0-9]+)/i.exec(url)))
+    return { url:url, gdzie:'Streamable', embed:'https://streamable.com/e/'+m[1]+'?autoplay=1' };
+  if((m = /(?:clips\.twitch\.tv\/|twitch\.tv\/[\w]+\/clip\/)([\w-]+)/i.exec(url)))
+    return { url:url, gdzie:'Twitch', embed:'https://clips.twitch.tv/embed?clip='+m[1]+'&parent='+location.hostname+'&autoplay=true' };
+  if(/\.(mp4|webm)(\?|$)/i.test(url)) return { url:url, gdzie:'wideo', wideo:true };
+  var host = ''; try{ host = new URL(url).hostname.replace(/^www\./,''); }catch(e){ return null; }
+  return { url:url, gdzie: /medal\.tv$/.test(host) ? 'Medal' : /tiktok\.com$/.test(host) ? 'TikTok' : host, zewn:true };
+}
+var KLIPY = [], ileKlipow = 6;
+var PLAY = '<svg viewBox="0 0 24 24" fill="#111"><path d="M6 4l15 8-15 8z"/></svg>';
+function pokazKlipy(lista){
+  KLIPY = (Array.isArray(lista) ? lista : []).map(function(k){ var r = rozpoznajKlip(k.url); if(r){ r.tytul = k.tytul; r.autor = k.autor; r.data = k.data; } return r; }).filter(Boolean);
+  var box = document.getElementById('monitory'), w = document.getElementById('wiecejKlipow');
+  if(!KLIPY.length){ box.innerHTML = '<div class="pusto">// monitoring jeszcze nic nie nagrał. wrzuć klip ze skoku na dc, to trafi tutaj.</div>'; w.innerHTML=''; return; }
+  box.innerHTML = KLIPY.slice(0, ileKlipow).map(function(k, i){
+    return '<div class="cam"><div class="ekran" data-k="'+i+'" tabindex="0" role="button" aria-label="Odtwórz: '+esc(k.tytul||'klip')+'">'
+      +(k.miniatura ? '<img src="'+esc(k.miniatura)+'" alt="" loading="lazy">' : '<div class="szum"></div>')
+      +'<span class="os rec">● REC</span><span class="os cn">CAM '+String(i+1).padStart(2,'0')+'</span>'
+      +(k.data ? '<span class="os ts">'+dataPL(k.data)+'</span>' : '')
+      +'<span class="os gdzie">'+esc(k.gdzie)+(k.zewn ? ' ↗' : '')+'</span>'
+      +'<span class="play">'+PLAY+'</span></div>'
+      +'<div class="opis"><b>'+esc(k.tytul||'bez tytułu')+'</b>'+(k.autor ? '<span>nagrał: '+esc(k.autor)+'</span>' : '')+'</div></div>';
+  }).join('');
+  w.innerHTML = KLIPY.length > ileKlipow ? '<button type="button">POKAŻ STARSZE NAGRANIA ('+(KLIPY.length-ileKlipow)+')</button>' : '';
+}
+function odtworzKlip(el){
+  var k = KLIPY[+el.dataset.k]; if(!k || el.classList.contains('gra')) return;
+  if(k.zewn){ window.open(k.url, '_blank', 'noopener'); return; }
+  el.classList.add('gra');
+  if(k.wideo){ var v = document.createElement('video'); v.src = k.url; v.controls = true; v.autoplay = true; v.playsInline = true; el.innerHTML=''; el.appendChild(v); }
+  else { var f = document.createElement('iframe'); f.src = k.embed; f.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture'; f.allowFullscreen = true; f.title = k.tytul || 'klip'; el.innerHTML=''; el.appendChild(f); }
+}
+document.getElementById('monitory').addEventListener('click', function(ev){ var e = ev.target.closest('.ekran[data-k]'); if(e) odtworzKlip(e); });
+document.getElementById('monitory').addEventListener('keydown', function(ev){ var e = ev.target.closest('.ekran[data-k]'); if(e && (ev.key==='Enter' || ev.key===' ')){ ev.preventDefault(); odtworzKlip(e); } });
+document.getElementById('wiecejKlipow').addEventListener('click', function(ev){ if(ev.target.closest('button')){ ileKlipow += 6; pokazKlipy(KLIPY.map(function(k){ return { url:k.url, tytul:k.tytul, autor:k.autor, data:k.data }; })); } });
+wczytaj('data/klipy.json', []).then(pokazKlipy);
 </script>
 
 
@@ -521,7 +599,7 @@ wczytaj('data/ekipa.json', DOMYSLNA_EKIPA).then(pokazEkipe);
     wpisy.forEach(function(w){ if(w.isIntersecting){ w.target.classList.add('in'); obs.unobserve(w.target); } });
   }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }) : null;
   function oznacz(){
-    document.querySelectorAll('.head, .note, .file, .join .card, .wanted').forEach(function(el){
+    document.querySelectorAll('.head, .note, .file, .cam, .join .card, .wanted').forEach(function(el){
       if(el.classList.contains('rv')) return;
       var nr = Array.prototype.indexOf.call(el.parentNode.children, el);
       el.style.transitionDelay = (nr*0.1)+'s, '+(nr*0.1)+'s, 0s';

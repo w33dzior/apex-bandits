@@ -56,6 +56,8 @@
   .member .g3 label{color:#e9a2a8}
   .member label{margin:6px 0 4px;font-size:10px}
   .member input,.member select{padding:8px;background:var(--night)}
+  .member .gk{display:grid;grid-template-columns:3fr 2fr 1fr 1fr;gap:10px}
+  @media(max-width:700px){.member .gk{grid-template-columns:1fr 1fr}}
   .member .tools{display:flex;gap:6px;justify-content:flex-end;margin-top:10px;align-items:center}
   .member .tools .num{margin-right:auto;font-size:12px;color:var(--dim)}
   .member .g2 label{color:#8e9aff}
@@ -224,12 +226,22 @@
       <button class="btn" id="saveCrew">ZAPISZ EKIPĘ</button>
       <div class="msg" id="crewMsg"></div>
     </div>
+
+    <!-- KLIPY -->
+    <div class="box">
+      <h2 class="stencil">KLIPY</h2>
+      <p class="hint">Klipy pokazują się na stronie w sekcji MONITORING, najnowsze na górze. Działają linki z YouTube (też Shorts), Streamable i klipy z Twitcha – te odtwarzają się na stronie. Linki z Medal, TikToka i innych otwierają się w nowej karcie. Nie wklejaj linków do plików z Discorda (cdn.discordapp.com) – po jakimś czasie wygasają. Na koniec kliknij ZAPISZ KLIPY.</p>
+      <div id="klipRows"></div>
+      <button class="btn grey" id="addKlip" type="button">+ DODAJ KLIP</button>
+      <button class="btn" id="saveKlipy">ZAPISZ KLIPY</button>
+      <div class="msg" id="klipMsg"></div>
+    </div>
   </div>
 </div>
 
 <script>
 var KLUCZ = 'apex_admin';
-var stan = { ogl: [], oglSha: null, ekipa: [], ekipaSha: null };
+var stan = { ogl: [], oglSha: null, ekipa: [], ekipaSha: null, klipy: [], klipySha: null };
 var $ = function(id){ return document.getElementById(id); };
 
 function ustawienia(){
@@ -377,6 +389,32 @@ function wierszEkipy(c){
   d.querySelector('.cDcNick').value = c.dcNick || ''; d.querySelector('.cDcId').value = c.dcId || ''; d.querySelector('.cAvatar').value = c.avatar || '';
   return d;
 }
+function dzisiaj(){ var d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function wierszKlipu(k){
+  k = k || { url:'', tytul:'', autor:'', data: dzisiaj() };
+  var d = document.createElement('div'); d.className='member klip';
+  d.innerHTML = '<div class="gk">'
+    +'<div><label>Link do klipu</label><input class="kUrl" maxlength="400" placeholder="https://youtu.be/..."></div>'
+    +'<div><label>Tytuł</label><input class="kTytul" maxlength="60" placeholder="np. ucieczka na 1 HP"></div>'
+    +'<div><label>Kto nagrał</label><input class="kAutor" maxlength="40" placeholder="nick"></div>'
+    +'<div><label>Data</label><input class="kData" type="date"></div></div>'
+    +'<div class="tools"><span class="num"></span><button class="btn small grey" data-gora type="button">↑</button><button class="btn small grey" data-dol type="button">↓</button><button class="btn small red" data-wyrzuc type="button">✕ usuń</button></div>';
+  d.querySelector('.kUrl').value = k.url||''; d.querySelector('.kTytul').value = k.tytul||''; d.querySelector('.kAutor').value = k.autor||''; d.querySelector('.kData').value = k.data||'';
+  return d;
+}
+function numerujKlipy(){ $('klipRows').querySelectorAll('.member').forEach(function(m,i){ m.querySelector('.num').textContent='CAM '+String(i+1).padStart(2,'0'); }); }
+function pokazKlipy(){ var tb=$('klipRows'); tb.innerHTML=''; stan.klipy.forEach(function(k){ tb.appendChild(wierszKlipu(k)); }); numerujKlipy(); }
+function zbierzKlipy(){
+  var zle = [];
+  var lista = Array.prototype.map.call($('klipRows').querySelectorAll('.member'), function(m, i){
+    var o = { url: m.querySelector('.kUrl').value.trim(), tytul: m.querySelector('.kTytul').value.trim(), autor: m.querySelector('.kAutor').value.trim() };
+    var dt = m.querySelector('.kData').value; if(/^\d{4}-\d{2}-\d{2}$/.test(dt)) o.data = dt;
+    if(o.url && !/^https:\/\/[^\s]+$/i.test(o.url)) zle.push('CAM '+String(i+1).padStart(2,'0'));
+    return o;
+  }).filter(function(k){ return k.url; });
+  if(zle.length) throw new Error('Zły link w: '+zle.join(', ')+'. Link musi zaczynać się od https://');
+  return lista;
+}
 function numeruj(){ $('crewRows').querySelectorAll('.member').forEach(function(m,i){ m.querySelector('.num').textContent='TECZKA '+String(i+1).padStart(3,'0'); }); }
 function KOLOR_OK(k){ return ['zolty','czerwony','szary'].indexOf(k) >= 0 ? k : 'szary'; }
 function pokazEkipe(){ var tb=$('crewRows'); tb.innerHTML=''; stan.ekipa.forEach(function(c){ tb.appendChild(wierszEkipy(c)); }); numeruj(); }
@@ -398,9 +436,10 @@ function polacz(){
   if(!/^[\w.-]+\/[\w.-]+$/.test(u.repo)) return msg('connectMsg','err','Wpisz repozytorium jako nick/nazwa, np. twojnick/apex-bandits.');
   if(!u.token) return msg('connectMsg','err','Wklej token GitHuba.');
   $('connect').disabled = true; msg('connectMsg','info','Łączę...');
-  Promise.all([pobierz('data/ogloszenia.json'), pobierz('data/ekipa.json')]).then(function(w){
+  Promise.all([pobierz('data/ogloszenia.json'), pobierz('data/ekipa.json'), pobierz('data/klipy.json')]).then(function(w){
+    stan.klipy = Array.isArray(w[2].dane) ? w[2].dane : []; stan.klipySha = w[2].sha;
     stan.ogl = w[0].dane.map(function(o){ if(!o.id) o.id = noweId(); if(!o.typ) o.typ = 'info'; return o; }); stan.oglSha = w[0].sha; stan.ekipa = w[1].dane; stan.ekipaSha = w[1].sha;
-    zapiszUstawienia(); pokazOgl(); pokazEkipe();
+    zapiszUstawienia(); pokazOgl(); pokazEkipe(); pokazKlipy();
     $('panel').classList.remove('locked');
     $('status').className='status on'; $('status').textContent='połączono';
     msg('connectMsg','ok','Jesteś w środku, szefie. Ogłoszenia: '+stan.ogl.length+', ekipa: '+stan.ekipa.length+'.');
@@ -537,6 +576,24 @@ $('saveCrew').onclick = function(){
     stan.ekipa = nowa; stan.ekipaSha = sha; pokazEkipe();
     msg('crewMsg','ok','Ekipa zapisana (liczba osób: '+nowa.length+'). Na stronie za ok. 1 minutę.');
   }).catch(function(e){ msg('crewMsg','err', e.message); }).finally(function(){ btn.disabled = false; });
+};
+
+$('addKlip').onclick = function(){ var m = wierszKlipu(); $('klipRows').insertBefore(m, $('klipRows').firstChild); numerujKlipy(); m.querySelector('.kUrl').focus(); };
+$('klipRows').onclick = function(ev){
+  var t = ev.target, tr = t.closest('.member'); if(!tr || t.tagName!=='BUTTON') return;
+  if(t.hasAttribute('data-wyrzuc')) tr.remove();
+  else if(t.hasAttribute('data-gora') && tr.previousElementSibling) tr.parentNode.insertBefore(tr, tr.previousElementSibling);
+  else if(t.hasAttribute('data-dol') && tr.nextElementSibling) tr.parentNode.insertBefore(tr.nextElementSibling, tr);
+  numerujKlipy();
+};
+$('saveKlipy').onclick = function(){
+  var nowe, btn = $('saveKlipy');
+  try{ nowe = zbierzKlipy(); }catch(e){ return msg('klipMsg','err', e.message); }
+  btn.disabled = true; msg('klipMsg','info','Zapisuję...');
+  zapisz('data/klipy.json', nowe, stan.klipySha, 'Aktualizacja klipów').then(function(sha){
+    stan.klipy = nowe; stan.klipySha = sha; pokazKlipy();
+    msg('klipMsg','ok','Klipy zapisane (liczba: '+nowe.length+'). Na stronie za ok. 1 minutę.');
+  }).catch(function(e){ msg('klipMsg','err', e.message); }).finally(function(){ btn.disabled = false; });
 };
 
 wyczyscFormularz();
