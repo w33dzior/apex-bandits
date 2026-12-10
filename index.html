@@ -450,6 +450,7 @@ function pokazEkipe(lista){
   Promise.all(zrodla.map(function(u){ return fetch(u, {cache:'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }); })).then(function(w){
     var j = w.filter(Boolean).sort(function(x,y){ return String(y.zaktualizowano||'').localeCompare(String(x.zaktualizowano||'')); })[0];
     if(!j) return;
+    var swiezy = Date.now() - new Date(j.zaktualizowano) < 30*60*1000; // starszy status nie jest pokazywany
       var dc = (j && j.czlonkowie) || {};
       lista.forEach(function(c,i){
         var u = dc[String(c.dcId||'').replace(/\D/g,'')], karta = el.querySelector('.file[data-i="'+i+'"]');
@@ -459,6 +460,7 @@ function pokazEkipe(lista){
         }
         karta.querySelector('.dcn').textContent = '@'+u.username;
         karta.querySelector('.dcbox').style.display = '';
+        if(!swiezy) return;
         var st = STATUSY[u.status] ? u.status : 'offline';
         karta.querySelector('.dot').className = 'dot on '+st;
         var s = karta.querySelector('.st'); s.innerHTML = '<span class="stan '+st+'"><i></i>'+STATUSY[st]+'</span>' + (u.aktywnosc && st!=='offline' ? '<span class="gra">▸ '+esc(u.aktywnosc)+'</span>' : ''); s.style.display = '';
