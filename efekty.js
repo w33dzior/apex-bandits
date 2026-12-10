@@ -5,16 +5,16 @@
    3. Kliknij 5x plakat WANTED              → plakat spada
    4. Kliknij 3x logo [APEX] BANDITS        → noktowizor
    5. Kliknij taśmę policyjną               → taśma się zrywa
-   6. Kłódka w stopce, kod: rok w stopce    → sejf
-   7. Otwórz konsolę przeglądarki (F12)     → wiadomość dla ciekawskich
-   8-10: zobacz efekty2.js
+   6. Otwórz konsolę przeglądarki (F12)     → wiadomość dla ciekawskich
+   7-9: zobacz efekty2.js
 */
 (function(){
   var spokojnie = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var WSZYSTKIE = 10, KLUCZ = 'apex_jajka';
+  var WSZYSTKIE = 9, KLUCZ = 'apex_jajka';
+  var ISTNIEJACE = ['konami','apex','plakat','noktowizor','tasma','konsola','policja','cisza','pieczatka'];
 
   // ---------- licznik znalezionych easter eggów ----------
-  function znalezione(){ try { return JSON.parse(localStorage.getItem(KLUCZ) || '[]'); } catch(e){ return []; } }
+  function znalezione(){ try { return JSON.parse(localStorage.getItem(KLUCZ) || '[]').filter(function(x){ return ISTNIEJACE.indexOf(x) >= 0; }); } catch(e){ return []; } }
   var dymekTimer;
   function jajko(id, opis){
     var lista = znalezione();
@@ -121,7 +121,7 @@
   var KONAMI = ['arrowup','arrowup','arrowdown','arrowdown','arrowleft','arrowright','arrowleft','arrowright','b','a'];
   var sekw = [], tekst = '';
   document.addEventListener('keydown', function(e){
-    if(e.target.closest && e.target.closest('input, textarea, .sejf')) return;
+    if(e.target.closest && e.target.closest('input, textarea')) return;
     var k = (e.key || '').toLowerCase();
     sekw.push(k); sekw = sekw.slice(-KONAMI.length);
     if(sekw.join(',') === KONAMI.join(',')){ sekw = []; alarm(); }
@@ -135,70 +135,6 @@
     deszczKasy(30);
     jajko('konami', 'Kod Konami! Uruchomiłeś alarm w banku.');
     setTimeout(function(){ document.body.classList.remove('alarm'); b.remove(); }, 4500);
-  }
-
-  // ---------- sejf w stopce ----------
-  var stopka = document.querySelector('footer');
-  var KOD = (String((stopka && stopka.textContent.match(/20\d\d/)) || '2026'));
-  if(stopka){
-    var sb = document.createElement('button');
-    sb.className = 'sejf-btn'; sb.type = 'button'; sb.title = 'hmm... sejf?'; sb.setAttribute('aria-label', 'Sejf');
-    sb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#ffc400" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="12" r="4"/><path d="M12 8v1M12 15v1M8 12h1M15 12h1M3 8h-1M3 16h-1"/></svg>';
-    stopka.appendChild(sb);
-    sb.addEventListener('click', otworzSejf);
-  }
-  function otworzSejf(){
-    if(document.querySelector('.okno-tlo')) return;
-    var cyfry = [0, 0, 0, 0], poz = 0, otwarty = false;
-    var tlo = document.body.appendChild(document.createElement('div'));
-    tlo.className = 'okno-tlo';
-    tlo.innerHTML = '<div class="sejf" role="dialog" aria-label="Sejf"><h3>SEJF APEX</h3><p>4 cyfry. Podpowiedź: spójrz w sam dół strony.<br><small>wpisz z klawiatury albo klikaj ▲ ▼</small></p><div class="bebny"></div>'
-      + '<div class="akcje"><button class="otworz" type="button">OTWÓRZ</button><button class="zamknij" type="button">ZAMKNIJ</button></div><div class="wynik"></div></div>';
-    var sejf = tlo.querySelector('.sejf'), bebny = tlo.querySelector('.bebny'), wynik = tlo.querySelector('.wynik'), spany = [];
-    function zaznacz(i){ poz = (i + 4) % 4; spany.forEach(function(s, k){ s.classList.toggle('akt', k === poz); }); }
-    function ustawNa(i, v){ cyfry[i] = (v + 10) % 10; var sp = spany[i]; sp.textContent = cyfry[i]; sp.classList.remove('kreci'); void sp.offsetWidth; sp.classList.add('kreci'); wynik.textContent = ''; }
-    cyfry.forEach(function(_, i){
-      var b = document.createElement('div'); b.className = 'beben';
-      b.innerHTML = '<button type="button" aria-label="w górę">▲</button><span tabindex="0">0</span><button type="button" aria-label="w dół">▼</button>';
-      var sp = b.querySelector('span'), bt = b.querySelectorAll('button'); spany.push(sp);
-      bt[0].onclick = function(){ zaznacz(i); ustawNa(i, cyfry[i] + 1); };
-      bt[1].onclick = function(){ zaznacz(i); ustawNa(i, cyfry[i] - 1); };
-      sp.onclick = function(){ zaznacz(i); ustawNa(i, cyfry[i] + 1); };
-      sp.addEventListener('wheel', function(e){ e.preventDefault(); zaznacz(i); ustawNa(i, cyfry[i] + (e.deltaY < 0 ? 1 : -1)); }, { passive: false });
-      bebny.appendChild(b);
-    });
-    zaznacz(0);
-    function zamknij(){ tlo.remove(); document.removeEventListener('keydown', klawisze, true); }
-    function sprawdz(){
-      if(otwarty) return;
-      if(cyfry.join('') === KOD){
-        otwarty = true;
-        sejf.classList.add('otwarty');
-        wynik.style.color = '#ffc400';
-        wynik.innerHTML = 'KLIK! Sejf otwarty 💰<br>Napisz na dc hasło: <b>„SEJF OTWARTY”</b>';
-        deszczKasy(50);
-        jajko('sejf', 'Rozpracowałeś sejf. Prawdziwy bandyta!');
-      } else {
-        sejf.classList.remove('zle'); void sejf.offsetWidth; sejf.classList.add('zle');
-        wynik.style.color = '#ff6b78'; wynik.textContent = 'BZZT! Zły kod.';
-      }
-    }
-    function klawisze(e){
-      var k = e.key;
-      if(/^[0-9]$/.test(k)){ ustawNa(poz, +k); if(poz === 3) sprawdz(); else zaznacz(poz + 1); }
-      else if(k === 'Backspace' || k === 'ArrowLeft'){ zaznacz(poz - 1); }
-      else if(k === 'ArrowRight'){ zaznacz(poz + 1); }
-      else if(k === 'ArrowUp'){ ustawNa(poz, cyfry[poz] + 1); }
-      else if(k === 'ArrowDown'){ ustawNa(poz, cyfry[poz] - 1); }
-      else if(k === 'Enter'){ sprawdz(); }
-      else if(k === 'Escape'){ zamknij(); }
-      else return;
-      e.preventDefault(); e.stopPropagation();
-    }
-    document.addEventListener('keydown', klawisze, true);
-    tlo.addEventListener('click', function(e){ if(e.target === tlo) zamknij(); });
-    tlo.querySelector('.zamknij').onclick = zamknij;
-    tlo.querySelector('.otworz').onclick = sprawdz;
   }
 
   window.APEX = { jajko: jajko, deszczKasy: deszczKasy };

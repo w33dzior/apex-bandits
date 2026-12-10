@@ -146,14 +146,6 @@
   .file.has-stamp{padding-bottom:50px}
   @media(max-width:360px){.file{grid-template-columns:1fr}.polaroid{justify-self:start}}
 
-  /* rules = briefing */
-  .brief{background:var(--paper);color:var(--ink);padding:34px 34px 30px;position:relative;box-shadow:0 20px 40px rgba(0,0,0,.5);max-width:760px}
-  .brief .stamp{top:18px;right:20px;transform:rotate(8deg)}
-  .brief h3{font-size:14px;letter-spacing:2px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:18px}
-  .brief ol{font-family:"Special Elite","Courier New",monospace;font-size:16px;line-height:1.6;padding-left:24px}
-  .brief li{margin-bottom:10px}
-  .brief .x{background:var(--ink);color:var(--ink);padding:0 4px}
-  .brief .sign{margin-top:22px;font-family:"Special Elite",monospace;font-size:14px;text-align:right}
 
   /* join */
   .join{text-align:center}
@@ -200,8 +192,6 @@
   /* wjeżdżanie elementów przy przewijaniu */
   .rv{opacity:0;translate:0 40px;transition:opacity .7s ease,translate .8s cubic-bezier(.2,.8,.2,1),transform .2s}
   .rv.in{opacity:1;translate:0 0}
-  .brief li.rv{translate:-24px 0}
-  .brief li.rv.in{translate:0 0}
   /* pinezki spadają */
   .rv .pin{opacity:0;translate:0 -40px;transition:opacity .2s .45s,translate .45s .45s cubic-bezier(.3,1.8,.5,1)}
   .rv.in .pin{opacity:1;translate:0 0}
@@ -216,21 +206,19 @@
   .head h2::after{content:"";position:absolute;left:0;bottom:-6px;height:4px;width:0;background:var(--tape);transition:width .8s .3s cubic-bezier(.2,.8,.2,1)}
   .head.in h2::after{width:70px}
   /* zaczernione słowo odsłania się po najechaniu */
-  .brief .x{transition:background .35s,color .35s;cursor:help}
-  .brief .x:hover{background:transparent;color:var(--red)}
   /* kropka statusu online pulsuje */
   .dot.online{animation:online 2s ease-in-out infinite}
   @keyframes online{50%{box-shadow:0 0 0 5px rgba(59,165,93,.35)}}
 
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{animation:none!important;transition:none!important}
-    .rv,.brief li.rv{opacity:1;translate:none}
+    .rv{opacity:1;translate:none}
     .rv .pin{opacity:1;translate:none}.rv .stamp{opacity:.85;scale:1}
     .beam{display:none}
   }
 </style>
-<link rel="stylesheet" href="efekty.css?v=4">
-<link rel="stylesheet" href="efekty2.css?v=4">
+<link rel="stylesheet" href="efekty.css?v=5">
+<link rel="stylesheet" href="efekty2.css?v=5">
 </head>
 <body>
 
@@ -242,7 +230,6 @@
     <ul>
       <li><a href="#plan">ogłoszenia</a></li>
       <li><a href="#ekipa">ekipa</a></li>
-      <li><a href="#zasady">zasady</a></li>
       <li><a href="#dolacz">dołącz</a></li>
     </ul>
   </nav>
@@ -293,22 +280,6 @@
   <section id="ekipa">
     <div class="head"><h2 class="stencil">EKIPA</h2><span class="code type">teczki osobowe, poufne</span></div>
     <div class="crew" id="crew"></div>
-  </section>
-
-  <section id="zasady">
-    <div class="head"><h2 class="stencil">KODEKS</h2><span class="code type">przeczytaj przed akcją</span></div>
-    <div class="brief">
-      <div class="stamp">TOP SECRET</div>
-      <h3 class="type">BRIEFING · DLA CZŁONKÓW [APEX]</h3>
-      <ol>
-        <li>Zero cheatów. Złapiemy, to kick bez gadania.</li>
-        <li>Nie bądź toxic, ani do swoich, ani do randomów.</li>
-        <li>Znikasz na dłużej niż 2 tygodnie? Napisz na dc. Nikt nie wywala za brak czasu.</li>
-        <li>Nowym się pomaga, nie śmieje się z nich.</li>
-        <li>Ostatnie słowo ma szef. Reszta szczegółów: <span class="x" title="najedź, żeby odtajnić">pytaj na dc</span></li>
-      </ol>
-      <div class="sign">podpisano: WEED [APEX]</div>
-    </div>
   </section>
 
   <section id="dolacz" class="join">
@@ -481,10 +452,10 @@ wczytaj('data/ekipa.json', DOMYSLNA_EKIPA).then(pokazEkipe);
     wpisy.forEach(function(w){ if(w.isIntersecting){ w.target.classList.add('in'); obs.unobserve(w.target); } });
   }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }) : null;
   function oznacz(){
-    document.querySelectorAll('.head, .note, .file, .brief, .brief li, .join .card, .wanted').forEach(function(el){
+    document.querySelectorAll('.head, .note, .file, .join .card, .wanted').forEach(function(el){
       if(el.classList.contains('rv')) return;
       var nr = Array.prototype.indexOf.call(el.parentNode.children, el);
-      el.style.transitionDelay = el.matches('.brief li') ? (0.3 + nr*0.12)+'s, '+(0.3 + nr*0.12)+'s, 0s' : (nr*0.1)+'s, '+(nr*0.1)+'s, 0s';
+      el.style.transitionDelay = (nr*0.1)+'s, '+(nr*0.1)+'s, 0s';
       el.classList.add('rv');
       if(obs) obs.observe(el); else el.classList.add('in');
     });
@@ -493,7 +464,7 @@ wczytaj('data/ekipa.json', DOMYSLNA_EKIPA).then(pokazEkipe);
   new MutationObserver(oznacz).observe(document.body, { childList: true, subtree: true });
 })();
 </script>
-<script src="efekty.js?v=4"></script>
-<script src="efekty2.js?v=4"></script>
+<script src="efekty.js?v=5"></script>
+<script src="efekty2.js?v=5"></script>
 </body>
 </html>

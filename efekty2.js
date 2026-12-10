@@ -46,7 +46,7 @@
     + '<path d="M22 40c-2-3-4-7-4-11 0-2 2-5 4-5s4 3 4 5c0 3 0 5-1 7"/><path d="M5 26C6 13 13 5 22 5s16 8 17 21"/><path d="M9 12c3-5 8-8 13-8"/><path d="M22 29v6"/></svg>';
   document.addEventListener('click', function(e){
     if(spokojnie) return;
-    var papier = e.target.closest && e.target.closest('.note, .brief, .file, .wanted');
+    var papier = e.target.closest && e.target.closest('.note, .file, .wanted');
     if(papier && !e.target.closest('button, a')){
       var r = papier.getBoundingClientRect(), o = document.createElement('div');
       o.className = 'odcisk'; o.innerHTML = ODCISK;
@@ -130,7 +130,7 @@
   // ---------- egg 8: wpisz "policja" ----------
   var bufor = '';
   document.addEventListener('keydown', function(e){
-    if(e.target.closest && e.target.closest('input, textarea, .sejf')) return;
+    if(e.target.closest && e.target.closest('input, textarea')) return;
     if((e.key || '').length !== 1) return;
     bufor = (bufor + e.key.toLowerCase()).slice(-12);
     if(/policja$/.test(bufor)){ bufor = ''; radiowoz(); API.jajko('policja', 'Wezwałeś policję?! Radiowóz w drodze, rozbiegać się!'); }
