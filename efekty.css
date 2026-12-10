@@ -14,20 +14,10 @@
 .note:hover{animation:buja .9s ease-in-out}
 @keyframes buja{25%{rotate:2deg}50%{rotate:-1.5deg}75%{rotate:1deg}}
 
-/* lasery w sekcji "Dołącz" */
+/* sekcja "Dołącz" */
 .join{position:relative;overflow:hidden}
 .join .card{position:relative;z-index:2;transition:box-shadow .3s,opacity .7s ease,translate .8s cubic-bezier(.2,.8,.2,1)}
-.lasery{position:absolute;inset:0;pointer-events:none;z-index:1;transition:opacity .4s}
-.laser{position:absolute;left:-10%;width:120%;height:2px;background:#ff2a3d;box-shadow:0 0 6px #ff2a3d,0 0 16px #ff2a3d;opacity:.75}
-.laser.l1{top:20%;animation:laser1 5s ease-in-out infinite alternate}
-.laser.l2{top:55%;animation:laser2 6.5s ease-in-out infinite alternate}
-.laser.l3{top:80%;animation:laser1 4.2s ease-in-out infinite alternate-reverse}
-@keyframes laser1{from{transform:translateY(-40px) rotate(6deg)}to{transform:translateY(40px) rotate(-6deg)}}
-@keyframes laser2{from{transform:translateY(30px) rotate(-9deg)}to{transform:translateY(-50px) rotate(4deg)}}
-.join:hover .lasery{opacity:0}
 .join:hover .card{box-shadow:0 0 0 2px rgba(255,196,0,.2),0 0 40px rgba(255,196,0,.15)}
-.ochrona{display:block;margin-top:14px;font-family:"Special Elite",monospace;font-size:12px;color:#ff6b78;letter-spacing:1px}
-.join:hover .ochrona{color:var(--green,#3ecf6e)}
 
 /* taśma da się zerwać */
 .tape{cursor:pointer}
@@ -91,5 +81,4 @@ body.noktowizor::after{content:"";position:fixed;inset:0;z-index:8500;pointer-ev
 
 @media (prefers-reduced-motion: reduce){
   .wanted{transform:rotate(3deg)!important}
-  .laser{animation:none}
 }

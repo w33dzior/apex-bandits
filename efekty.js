@@ -74,19 +74,6 @@
     });
   }
 
-  // ---------- lasery w sekcji "Dołącz" ----------
-  var dolacz = document.querySelector('.join');
-  if(dolacz){
-    var l = document.createElement('div'); l.className = 'lasery'; l.setAttribute('aria-hidden', 'true');
-    l.innerHTML = '<div class="laser l1"></div><div class="laser l2"></div><div class="laser l3"></div>';
-    dolacz.insertBefore(l, dolacz.firstChild);
-    var karta = dolacz.querySelector('.card');
-    if(karta){ var o = document.createElement('span'); o.className = 'ochrona'; o.textContent = '● system ochrony aktywny · najedź, żeby wyłączyć'; karta.appendChild(o);
-      dolacz.addEventListener('mouseenter', function(){ o.textContent = '● system ochrony wyłączony · droga wolna'; });
-      dolacz.addEventListener('mouseleave', function(){ o.textContent = '● system ochrony aktywny · najedź, żeby wyłączyć'; });
-    }
-  }
-
   // ---------- deszcz kasy ----------
   function deszczKasy(ile){
     if(spokojnie) ile = Math.min(ile, 6);
