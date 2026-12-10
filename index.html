@@ -126,9 +126,6 @@
   .polaroid .pic svg{width:64px}
   .polaroid .cap{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-family:"Special Elite",monospace;font-size:10px;color:#555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
   .clip{position:absolute;top:-16px;left:30px;width:16px;height:40px;border:3px solid #9aa3ad;border-radius:8px;transform:rotate(8deg);z-index:2}
-  .dot{position:absolute;right:-6px;top:84px;width:18px;height:18px;border-radius:50%;border:3px solid #fff;background:#747f8d;display:none}
-  .dot.on{display:block}
-  .dot.online{background:#3ba55d}.dot.idle{background:#faa81a}.dot.dnd{background:#ed4245}
   .info{min-width:0}
   .info .lbl{font-family:"Special Elite",monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;opacity:.6}
   .info h4{font-family:"Black Ops One",Impact,sans-serif;font-weight:400;font-size:22px;line-height:1.1;word-break:break-word;margin-bottom:10px}
@@ -136,14 +133,49 @@
   .dc-tag{display:inline-flex;align-items:center;gap:6px;background:#5865f2;color:#fff;font-family:Rubik,sans-serif;font-size:13px;font-weight:600;padding:3px 9px;border-radius:4px;max-width:100%}
   .dc-tag svg{width:14px;height:14px;flex-shrink:0}
   .dc-tag span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .st{display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin-top:8px}
-  .st .stan{display:inline-flex;align-items:center;gap:6px;font-family:Rubik,sans-serif;font-weight:800;font-size:11px;letter-spacing:1px;text-transform:uppercase;white-space:nowrap;padding:3px 9px 3px 7px;border:2px solid currentColor;rotate:-2deg}
-  .st .stan i{width:8px;height:8px;border-radius:50%;background:currentColor}
-  .st .stan.online{color:#23864a}.st .stan.idle{color:#b8770a}.st .stan.dnd{color:#c4262e}.st .stan.offline{color:#7a7f88}
-  .st .stan.online i{animation:online 2s ease-in-out infinite}
-  .st .gra{font-family:"Special Elite",monospace;font-size:13px;opacity:.85}
   .file .stamp{font-size:15px;padding:2px 8px;border-width:3px;right:14px;bottom:12px;transform:rotate(-8deg)}
   .file.has-stamp{padding-bottom:50px}
+  .file{cursor:pointer;padding-bottom:40px}
+  .file .akta-link{position:absolute;left:18px;bottom:12px;font-family:"Special Elite",monospace;font-size:11px;opacity:.5;transition:opacity .2s}
+  .file:hover .akta-link{opacity:1}
+  .file .notka{font-family:"Special Elite",monospace;font-size:13px;line-height:1.35;color:#8b1d24;rotate:-1deg;margin:2px 0 8px;word-break:break-word}
+  .file .notka::before{content:"✎ "}
+  .file.szef{grid-column:span 2;grid-template-columns:150px 1fr;gap:22px}
+  .file.szef .polaroid .pic{width:138px;height:138px}
+  .file.szef .info h4{font-size:32px}
+  .file.szef::after{content:"POUFNE · SZEF"}
+  @media(max-width:700px){.file.szef{grid-column:auto;grid-template-columns:104px 1fr;gap:16px}.file.szef .polaroid .pic{width:92px;height:92px}.file.szef .info h4{font-size:22px}}
+  .file.wolne{text-decoration:none;background:rgba(255,196,0,.03);border:3px dashed rgba(255,196,0,.4);box-shadow:none;color:var(--tape);grid-template-columns:1fr;place-items:center;text-align:center;padding:26px 18px}
+  .file.wolne::before{background:transparent;border:3px dashed rgba(255,196,0,.4);border-bottom:0;top:-25px;left:-3px;color:var(--tape)}
+  .file.wolne::after{content:""}
+  .file.wolne .pyt{width:74px;height:74px;border:3px dashed rgba(255,196,0,.5);display:grid;place-items:center;font:400 40px "Black Ops One",Impact,sans-serif;rotate:-4deg;margin-bottom:12px}
+  .file.wolne b{font:400 20px "Black Ops One",Impact,sans-serif;letter-spacing:1px;display:block}
+  .file.wolne span{font-family:"Special Elite",monospace;font-size:13px;color:var(--dim)}
+  .file.wolne:hover{background:rgba(255,196,0,.08);border-color:var(--tape)}
+  .stan-os{display:flex;flex-wrap:wrap;gap:8px 26px;margin:-16px 0 34px;font-family:"Special Elite",monospace;font-size:14px;color:var(--dim)}
+  .stan-os b{font:400 20px "Black Ops One",Impact,sans-serif;color:var(--tape);margin-right:6px}
+  /* akta po kliknięciu */
+  .akta-tlo{position:fixed;inset:0;z-index:9600;background:rgba(5,9,16,.82);display:grid;place-items:center;padding:20px;animation:aktaTlo .2s}
+  @keyframes aktaTlo{from{opacity:0}}
+  .akta{position:relative;width:min(640px,100%);max-height:92vh;overflow:auto;background:#d9c8a2;background-image:repeating-linear-gradient(transparent 0 27px,rgba(60,40,10,.12) 27px 28px);color:var(--ink);padding:30px 28px 26px;box-shadow:0 30px 70px rgba(0,0,0,.7);display:grid;grid-template-columns:200px 1fr;gap:26px;animation:aktaWjazd .35s cubic-bezier(.2,.9,.3,1.2)}
+  @keyframes aktaWjazd{from{translate:0 40px;rotate:-3deg;opacity:0}}
+  .akta .zamk{position:absolute;top:8px;right:10px;background:none;border:0;font:400 22px "Black Ops One",Impact,sans-serif;color:var(--ink);cursor:pointer;opacity:.6}
+  .akta .zamk:hover{opacity:1;color:var(--red)}
+  .akta .polaroid{transform:rotate(-3deg)}
+  .akta .polaroid .pic{width:186px;height:186px}
+  .akta .polaroid .pic svg{width:120px}
+  .akta .polaroid .cap{font-size:13px}
+  .akta .nr{font-family:"Special Elite",monospace;font-size:11px;letter-spacing:2px;opacity:.6}
+  .akta h3{font:400 38px/1 "Black Ops One",Impact,sans-serif;margin:6px 0 16px;word-break:break-word}
+  .akta dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-family:"Special Elite",monospace;font-size:15px}
+  .akta dt{font-size:11px;letter-spacing:1px;text-transform:uppercase;opacity:.6;padding-top:3px}
+  .akta dd{word-break:break-word}
+  .akta .notka{grid-column:1/-1;margin-top:6px;padding:10px 12px;background:rgba(255,255,255,.35);border-left:4px solid var(--red);color:#8b1d24}
+  .akta .dc-btn{display:inline-flex;align-items:center;gap:8px;margin-top:18px;background:#5865f2;color:#fff;font:600 14px Rubik,sans-serif;padding:9px 14px;text-decoration:none;border-radius:4px}
+  .akta .dc-btn svg{width:18px;height:18px}
+  .akta .dc-btn:hover{background:#4752c4}
+  .akta .stamp{right:24px;bottom:22px;font-size:20px;transform:rotate(-10deg)}
+  @media(max-width:560px){.akta{grid-template-columns:1fr;justify-items:start}.akta .polaroid .pic{width:140px;height:140px}}
   @media(max-width:360px){.file{grid-template-columns:1fr}.polaroid{justify-self:start}}
 
 
@@ -207,7 +239,6 @@
   .head.in h2::after{width:70px}
   /* zaczernione słowo odsłania się po najechaniu */
   /* kropka statusu online pulsuje */
-  .dot.online{animation:online 2s ease-in-out infinite}
   @keyframes online{50%{box-shadow:0 0 0 5px rgba(59,165,93,.35)}}
 
   @media (prefers-reduced-motion: reduce){
@@ -217,8 +248,8 @@
     .beam{display:none}
   }
 </style>
-<link rel="stylesheet" href="efekty.css?v=5">
-<link rel="stylesheet" href="efekty2.css?v=5">
+<link rel="stylesheet" href="efekty.css?v=6">
+<link rel="stylesheet" href="efekty2.css?v=6">
 </head>
 <body>
 
@@ -279,6 +310,7 @@
 
   <section id="ekipa">
     <div class="head"><h2 class="stencil">EKIPA</h2><span class="code type">teczki osobowe, poufne</span></div>
+    <div class="stan-os" id="stanOs"></div>
     <div class="crew" id="crew"></div>
   </section>
 
@@ -400,39 +432,76 @@ var DC_IKONA='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.3 4.4A19
 var STATUSY={online:'online',idle:'zaraz wraca',dnd:'nie przeszkadzać',offline:'offline'};
 function maska(kolor){ return '<svg viewBox="0 0 60 60"><circle cx="30" cy="22" r="13" fill="#555"/><rect x="10" y="40" width="40" height="22" rx="10" fill="#555"/><rect x="14" y="17" width="32" height="8" rx="4" fill="'+kolor+'"/></svg>'; }
 function bezpiecznyLink(u){ return /^https:\/\/[^\s"'<>]+$/.test(u||'') ? u : ''; }
+function staz(od){
+  var d = new Date((od||'')+'T12:00:00'); if(isNaN(d)) return '';
+  var dni = Math.floor((Date.now() - d) / 864e5); if(dni < 0) return '';
+  return dni < 1 ? 'od dziś' : dni < 14 ? dni+(dni===1?' dzień':' dni') : dni < 60 ? Math.floor(dni/7)+' tyg.' : dni < 365 ? Math.floor(dni/30)+' mies.' : (Math.floor(dni/365*10)/10)+' r.';
+}
+var ekipaDane = [];
+function zdjecie(c, u, rozm){
+  var src = u && /^https:\/\/cdn\.discordapp\.com\//.test(u.avatar) ? u.avatar.replace(/size=\d+/, 'size='+rozm) : bezpiecznyLink(c.avatar);
+  return src ? '<img src="'+esc(src)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.innerHTML=maska(\''+(KOLORY[c.kolor]||KOLORY.szary)+'\')">' : maska(KOLORY[c.kolor]||KOLORY.szary);
+}
 function pokazEkipe(lista){
-  var el=document.getElementById('crew');
+  ekipaDane = lista.map(function(c){ return { c:c, u:null }; });
+  var el = document.getElementById('crew');
+  var szef = lista.findIndex(function(c){ return /^boss$/i.test(c.pieczatka||'') || /lider|szef|boss/i.test(c.funkcja||''); });
+  var zast = lista.filter(function(c){ return /zast/i.test(c.funkcja||''); }).length;
+  document.getElementById('stanOs').innerHTML = '<span><b>'+lista.length+'</b>w ekipie</span>'+(szef>=0?'<span><b>1</b>szef</span>':'')+(zast?'<span><b>'+zast+'</b>'+(zast===1?'zastępca':'zastępców')+'</span>':'')+'<span><b>●</b>rekrutacja otwarta</span>';
   el.innerHTML = lista.map(function(c,i){
-    var kolor = KOLORY[c.kolor] || KOLORY.szary, img = bezpiecznyLink(c.avatar);
-    var dcNick = (c.dcNick||'').replace(/^@/,'');
-    return '<div class="file'+(c.pieczatka?' has-stamp':'')+'" data-tab="TECZKA '+String(i+1).padStart(3,'0')+'" data-i="'+i+'">'
-      +'<div class="polaroid"><span class="clip"></span><div class="pic">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':maska(kolor))+'</div>'
-      +'<div class="cap">'+esc(c.nick)+'</div><span class="dot"></span></div>'
+    var dcNick = (c.dcNick||'').replace(/^@/,''), st = staz(c.od);
+    return '<div class="file'+(c.pieczatka?' has-stamp':'')+(i===szef?' szef':'')+'" data-tab="TECZKA '+String(i+1).padStart(3,'0')+'" data-i="'+i+'" tabindex="0" role="button" aria-label="Akta: '+esc(c.nick)+'">'
+      +'<div class="polaroid"><span class="clip"></span><div class="pic">'+zdjecie(c, null, 256)+'</div><div class="cap">'+esc(c.nick)+'</div></div>'
       +'<div class="info"><div class="lbl">pseudonim</div><h4>'+esc(c.nick)+'</h4>'
       +'<div class="lbl">funkcja</div><div class="row">'+esc(c.funkcja)+'</div>'
-      +'<div class="dcbox"'+(dcNick?'':' style="display:none"')+'><div class="lbl">discord</div><div class="row"><span class="dc-tag">'+DC_IKONA+'<span class="dcn">@'+esc(dcNick)+'</span></span></div></div>'
-      +'<div class="row st" style="display:none"></div></div>'
+      +(st?'<div class="lbl">w ekipie</div><div class="row">'+esc(st)+'</div>':'')
+      +(c.notatka?'<div class="notka">'+esc(c.notatka)+'</div>':'')
+      +'<div class="dcbox"'+(dcNick?'':' style="display:none"')+'><div class="lbl">discord</div><div class="row"><span class="dc-tag">'+DC_IKONA+'<span class="dcn">@'+esc(dcNick)+'</span></span></div></div></div>'
+      +'<span class="akta-link">▸ otwórz akta</span>'
       +(c.pieczatka?'<div class="stamp">'+esc(c.pieczatka)+'</div>':'')+'</div>';
-  }).join('');
-  // Zdjęcia: jak zdjęcie się nie wczyta, wraca maska
-  el.querySelectorAll('.pic img').forEach(function(im){ im.onerror=function(){ var c=lista[+im.closest('.file').dataset.i]; im.parentNode.innerHTML=maska(KOLORY[c.kolor]||KOLORY.szary); }; });
-  // Profil z Discorda: bot [APEX] (GitHub Actions) zapisuje avatar, nick i status do data/discord.json
+  }).join('')
+  +'<a class="file wolne" href="#dolacz" data-tab="TECZKA '+String(lista.length+1).padStart(3,'0')+'"><div><div class="pyt">?</div><b>WOLNE MIEJSCE</b><span>to może być twoja teczka · dołącz ▸</span></div></a>';
+  // Profil z Discorda: bot [APEX] (GitHub Actions) zapisuje avatar i nick do data/discord.json
   var zrodla = ['https://raw.githubusercontent.com/w33dzior/apex-bandits/main/data/discord.json?t='+Date.now(), 'data/discord.json?t='+Date.now()];
   Promise.all(zrodla.map(function(u){ return fetch(u, {cache:'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }); })).then(function(w){
     var j = w.filter(Boolean).sort(function(x,y){ return String(y.zaktualizowano||'').localeCompare(String(x.zaktualizowano||'')); })[0];
-    if(!j) return;
-      var dc = (j && j.czlonkowie) || {};
-      lista.forEach(function(c,i){
-        var u = dc[String(c.dcId||'').replace(/\D/g,'')], karta = el.querySelector('.file[data-i="'+i+'"]');
-        if(!u || !karta) return;
-        if(/^https:\/\/cdn\.discordapp\.com\//.test(u.avatar)){
-          var im = new Image(); im.alt = ''; im.onload = function(){ var p = karta.querySelector('.pic'); p.innerHTML = ''; p.appendChild(im); }; im.src = u.avatar;
-        }
-        karta.querySelector('.dcn').textContent = '@'+u.username;
-        karta.querySelector('.dcbox').style.display = '';
-      });
+    var dc = (j && j.czlonkowie) || {};
+    lista.forEach(function(c,i){
+      var u = dc[String(c.dcId||'').replace(/\D/g,'')], karta = el.querySelector('.file[data-i="'+i+'"]');
+      if(!u || !karta) return;
+      ekipaDane[i].u = u;
+      if(/^https:\/\/cdn\.discordapp\.com\//.test(u.avatar)){
+        var im = new Image(); im.alt = ''; im.onload = function(){ var p = karta.querySelector('.pic'); p.innerHTML = ''; p.appendChild(im); }; im.src = u.avatar.replace(/size=\d+/, 'size=256');
+      }
+      karta.querySelector('.dcn').textContent = '@'+u.username;
+      karta.querySelector('.dcbox').style.display = '';
+    });
   });
 }
+function otworzAkta(i){
+  var e = ekipaDane[i]; if(!e) return;
+  var c = e.c, u = e.u, id = String(c.dcId||'').replace(/\D/g,''), nick = u ? u.username : (c.dcNick||'').replace(/^@/,''), st = staz(c.od);
+  var tlo = document.createElement('div'); tlo.className = 'akta-tlo';
+  tlo.innerHTML = '<div class="akta" role="dialog" aria-modal="true" aria-label="Akta '+esc(c.nick)+'"><button class="zamk" type="button" aria-label="Zamknij">✕</button>'
+    +'<div class="polaroid"><span class="clip"></span><div class="pic">'+zdjecie(c, u, 512)+'</div><div class="cap">'+esc(c.nick)+'</div></div>'
+    +'<div><div class="nr">AKTA OSOBOWE · TECZKA '+String(i+1).padStart(3,'0')+' · [APEX]</div><h3>'+esc(c.nick)+'</h3><dl>'
+    +'<dt>funkcja</dt><dd>'+esc(c.funkcja||'-')+'</dd>'
+    +(c.od?'<dt>w ekipie od</dt><dd>'+esc(dataPL(c.od))+(st?' ('+esc(st)+')':'')+'</dd>':'')
+    +(nick?'<dt>discord</dt><dd>@'+esc(nick)+'</dd>':'')
+    +(c.notatka?'<dd class="notka">✎ '+esc(c.notatka)+'</dd>':'')
+    +'</dl>'
+    +(/^\d{15,22}$/.test(id)?'<a class="dc-btn" href="https://discord.com/users/'+id+'" target="_blank" rel="noopener">'+DC_IKONA+'Profil na Discordzie</a>':'')
+    +'</div>'+(c.pieczatka?'<div class="stamp">'+esc(c.pieczatka)+'</div>':'')+'</div>';
+  document.body.appendChild(tlo);
+  var poprzedni = document.activeElement;
+  function zamknij(){ tlo.remove(); document.removeEventListener('keydown', klaw); if(poprzedni && poprzedni.focus) poprzedni.focus(); }
+  function klaw(ev){ if(ev.key === 'Escape') zamknij(); }
+  tlo.addEventListener('click', function(ev){ if(ev.target === tlo || ev.target.closest('.zamk')) zamknij(); });
+  document.addEventListener('keydown', klaw);
+  tlo.querySelector('.zamk').focus();
+}
+document.getElementById('crew').addEventListener('click', function(ev){ var f = ev.target.closest('.file[data-i]'); if(f) otworzAkta(+f.dataset.i); });
+document.getElementById('crew').addEventListener('keydown', function(ev){ var f = ev.target.closest('.file[data-i]'); if(f && (ev.key === 'Enter' || ev.key === ' ')){ ev.preventDefault(); otworzAkta(+f.dataset.i); } });
 wczytaj('data/ogloszenia.json', DOMYSLNE_OGL).then(pokazOgloszenia);
 wczytaj('data/ekipa.json', DOMYSLNA_EKIPA).then(pokazEkipe);
 </script>
@@ -464,7 +533,7 @@ wczytaj('data/ekipa.json', DOMYSLNA_EKIPA).then(pokazEkipe);
   new MutationObserver(oznacz).observe(document.body, { childList: true, subtree: true });
 })();
 </script>
-<script src="efekty.js?v=5"></script>
-<script src="efekty2.js?v=5"></script>
+<script src="efekty.js?v=6"></script>
+<script src="efekty2.js?v=6"></script>
 </body>
 </html>

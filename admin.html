@@ -52,12 +52,14 @@
   .member{background:#0b1526;border:1px solid var(--line);border-left:4px solid var(--tape);padding:12px 14px;margin-top:12px;position:relative}
   .member .g{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
   .member .g2{display:grid;grid-template-columns:1fr 1fr 2fr;gap:10px;margin-top:4px}
+  .member .g3{display:grid;grid-template-columns:1fr 3fr;gap:10px;margin-top:4px}
+  .member .g3 label{color:#e9a2a8}
   .member label{margin:6px 0 4px;font-size:10px}
   .member input,.member select{padding:8px;background:var(--night)}
   .member .tools{display:flex;gap:6px;justify-content:flex-end;margin-top:10px;align-items:center}
   .member .tools .num{margin-right:auto;font-size:12px;color:var(--dim)}
   .member .g2 label{color:#8e9aff}
-  @media(max-width:700px){.member .g,.member .g2{grid-template-columns:1fr 1fr}}
+  @media(max-width:700px){.member .g,.member .g2,.member .g3{grid-template-columns:1fr 1fr}}
   .status{display:inline-block;font-size:13px;padding:3px 10px;margin-left:10px}
   .status.on{background:rgba(62,207,110,.15);color:var(--green)}
   .status.off{background:rgba(224,32,47,.15);color:#ff7a85}
@@ -365,9 +367,13 @@ function wierszEkipy(c){
     +'<div><label>Nick DC</label><input class="cDcNick" maxlength="40" placeholder="np. weed123"></div>'
     +'<div><label>ID Discorda</label><input class="cDcId" maxlength="22" inputmode="numeric" placeholder="np. 123456789012345678"></div>'
     +'<div><label>Link do zdjęcia (opcjonalnie)</label><input class="cAvatar" maxlength="400" placeholder="https://cdn.discordapp.com/..."></div></div>'
+    +'<div class="g3">'
+    +'<div><label>W ekipie od</label><input class="cOd" type="date"></div>'
+    +'<div><label>Notatka szefa (widać w teczce)</label><input class="cNotatka" maxlength="120" placeholder="np. najlepszy kierowca w ekipie"></div></div>'
     +'<div class="tools"><span class="num"></span><button class="btn small grey" data-gora type="button">↑</button><button class="btn small grey" data-dol type="button">↓</button><button class="btn small red" data-wyrzuc type="button">✕ wyrzuć</button></div>';
   d.querySelector('.cNick').value = c.nick||''; d.querySelector('.cFunkcja').value = c.funkcja||'';
   d.querySelector('.cKolor').value = KOLOR_OK(c.kolor); d.querySelector('.cPieczatka').value = c.pieczatka || '';
+  d.querySelector('.cOd').value = c.od || ''; d.querySelector('.cNotatka').value = c.notatka || '';
   d.querySelector('.cDcNick').value = c.dcNick || ''; d.querySelector('.cDcId').value = c.dcId || ''; d.querySelector('.cAvatar').value = c.avatar || '';
   return d;
 }
@@ -380,6 +386,8 @@ function zbierzEkipe(){
              kolor: m.querySelector('.cKolor').value, pieczatka: m.querySelector('.cPieczatka').value.trim().toUpperCase() };
     var dn = m.querySelector('.cDcNick').value.trim().replace(/^@/,''), id = m.querySelector('.cDcId').value.replace(/\D/g,''), av = m.querySelector('.cAvatar').value.trim();
     if(dn) o.dcNick = dn; if(id) o.dcId = id; if(/^https:\/\//.test(av)) o.avatar = av;
+    var od = m.querySelector('.cOd').value, nt = m.querySelector('.cNotatka').value.trim();
+    if(/^\d{4}-\d{2}-\d{2}$/.test(od)) o.od = od; if(nt) o.notatka = nt;
     return o;
   }).filter(function(c){ return c.nick; });
 }
