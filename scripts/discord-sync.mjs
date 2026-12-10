@@ -1,5 +1,5 @@
 // Bot [APEX]: pobiera z Twojego serwera Discord avatar, nick i status osób z data/ekipa.json
-// i zapisuje je do data/discord.json, który czyta strona. Odpalany przez GitHub Actions.
+// (bez statusu) i zapisuje je do data/discord.json, który czyta strona. Odpalany przez GitHub Actions.
 import fs from 'node:fs';
 
 const TOKEN = (process.env.DISCORD_TOKEN || '').trim();
@@ -15,10 +15,10 @@ const ekipa = JSON.parse(fs.readFileSync('data/ekipa.json', 'utf8'));
 const ids = [...new Set(ekipa.map(c => String(c.dcId || '').replace(/\D/g, '')).filter(x => /^\d{15,22}$/.test(x)))];
 if (!ids.length) { console.log('Nikt w ekipie nie ma wpisanego ID Discorda.'); process.exit(0); }
 
-const INTENTS = (1 << 0) | (1 << 1) | (1 << 8); // GUILDS, GUILD_MEMBERS, GUILD_PRESENCES
+const INTENTS = (1 << 0) | (1 << 1); // GUILDS, GUILD_MEMBERS
 const BLEDY = {
   4004: 'Zły token bota. Wygeneruj nowy (Bot → Reset Token) i podmień sekret DISCORD_TOKEN.',
-  4014: 'Bot nie ma włączonych uprawnień. W Developer Portal → Bot włącz „Presence Intent” i „Server Members Intent”.',
+  4014: 'Bot nie ma włączonych uprawnień. W Developer Portal → Bot włącz „Server Members Intent”.',
 };
 
 function avatarUrl(user, member) {
@@ -40,7 +40,7 @@ const wynik = await new Promise((resolve, reject) => {
   const wyslij = o => ws.send(JSON.stringify(o));
   function zapytaj() {
     if (zapytano) return; zapytano = true;
-    wyslij({ op: 8, d: { guild_id: GUILD, user_ids: ids, presences: true } });
+    wyslij({ op: 8, d: { guild_id: GUILD, user_ids: ids, presences: false } });
   }
   ws.onmessage = ev => {
     const m = JSON.parse(ev.data);
@@ -75,13 +75,10 @@ const dane = {};
 for (const id of ids) {
   const m = wynik.czlonkowie[id];
   if (!m) continue;
-  const p = wynik.statusy[id];
   dane[id] = {
     username: m.user.username,
     nazwa: m.nick || m.user.global_name || m.user.username,
     avatar: avatarUrl(m.user, m),
-    status: (p && p.status) || 'offline',
-    aktywnosc: aktywnosc(p),
   };
 }
 if (wynik.brak.length) console.log('Nie ma ich na serwerze:', wynik.brak.join(', '));
@@ -90,4 +87,4 @@ let stare = {};
 try { stare = JSON.parse(fs.readFileSync(PLIK, 'utf8')).czlonkowie || {}; } catch {}
 if (JSON.stringify(stare) === JSON.stringify(dane)) { console.log('Bez zmian.'); process.exit(0); }
 fs.writeFileSync(PLIK, JSON.stringify({ zaktualizowano: new Date().toISOString(), czlonkowie: dane }, null, 2) + '\n');
-console.log('Zapisano profile:', Object.values(dane).map(d => d.username + ' (' + d.status + ')').join(', '));
+console.log('Zapisano profile:', Object.values(dane).map(d => d.username).join(', '));
